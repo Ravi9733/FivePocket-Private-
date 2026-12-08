@@ -9,10 +9,9 @@ struct NativeRgbaSurfaceLayout {
 inline std::optional<NativeRgbaSurfaceLayout> nativeRgbaSurfaceLayout(std::uint32_t width,std::uint32_t height) noexcept {
     // Diagnostic CPU resampling, bounded to64 MiB; not the eventual fast path.
     if(!width || !height || width>4096 || height>4096)return std::nullopt;
-    auto w=width,h=height;
-    if(width*720<=height*1280)h=std::max(1u,width*720/1280);
-    else w=std::max(1u,height*1280/720);
-    return NativeRgbaSurfaceLayout{width,height,(width-w)/2,(height-h)/2,w,h};
+    // Fill the complete landscape surface. The game image is 16:9 while many phones are wider;
+    // stretch it to the actual window extent rather than leaving black side bars.
+    return NativeRgbaSurfaceLayout{width,height,0,0,width,height};
 }
 // Packs an owned opaque1280x720 RGBA image for an exact native UNORM surface.
 // Letterboxes and nearest-neighbor samples on CPU, optionally exchanges R/B for
