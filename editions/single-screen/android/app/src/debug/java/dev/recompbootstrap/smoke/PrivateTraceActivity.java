@@ -318,7 +318,7 @@ public final class PrivateTraceActivity extends Activity {
         catch(Exception none){return false;}
     }
     private void screenSurface(FrameLayout content,SurfaceView surface){
-        fillNow=screenFill();fillNative=new java.io.File(getFilesDir(),ScreenFill.NATIVE).exists();
+        fillNow=true;fillNative=new java.io.File(getFilesDir(),ScreenFill.NATIVE).exists(); // owner request: always crop to fill the phone screen; no Fit mode
         final android.graphics.Rect bounds=android.os.Build.VERSION.SDK_INT>=30?getWindowManager().getCurrentWindowMetrics().getBounds():
                 new android.graphics.Rect(0,0,getResources().getDisplayMetrics().widthPixels,getResources().getDisplayMetrics().heightPixels);
         if(fillNow){ // (sized before the surface exists: it is made at the buffer's size)
