@@ -17,10 +17,9 @@ struct Layout {std::uint32_t width,height,left,top,imageWidth,imageHeight;};
 // native_rgba_surface.h's nativeRgbaSurfaceLayout, the same integer arithmetic.
 inline std::optional<Layout> layout(std::uint32_t width,std::uint32_t height) noexcept {
     if(!width || !height || width>4096 || height>4096)return std::nullopt;
-    auto w=width,h=height;
-    if(width*720<=height*1280)h=std::max(1u,width*720/1280);
-    else w=std::max(1u,height*1280/720);
-    return Layout{width,height,(width-w)/2,(height-h)/2,w,h};
+    // Fill the entire Android surface. Scaling the 16:9 source to the full extent
+    // removes pillarbox bars on wider landscape phone displays.
+    return Layout{width,height,0,0,width,height};
 }
 using Lut=std::array<std::uint8_t,768>; // [channel*256+value]
 inline Lut identityLut() noexcept {Lut l{};for(unsigned c=0;c<3;++c)for(unsigned v=0;v<256;++v)l[c*256+v]=std::uint8_t(v);return l;}
