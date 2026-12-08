@@ -34,7 +34,7 @@ jobs:
           sdkmanager "platform-tools" \
             "platforms;android-35" \
             "ndk;29.0.14206865" \
-            "cmake;4.2.3"
+            "cmake;3.31.6"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
