@@ -1,5 +1,5 @@
 #version 450
-// v255 direct present: packNativeRgbaSurface (letterbox, integer nearest neighbour, black borders, alpha 255) of
+// v255 direct present: full-surface scaling (nearest neighbour, no side borders, alpha 255) of
 // gammaInPlace (per-channel 256-entry tables; alpha unchanged, then 255) of a 1280x720 RGBA8 UNORM source, per pixel.
 // The table is identity (lutBase 768) for sources that are already mapped (CPU frames through mapNativeScanout).
 // v409: mode 1 (linear) / 2 (cubic) = direct_present_reference.h's referenceFiltered, the same fp32 operations in its order.

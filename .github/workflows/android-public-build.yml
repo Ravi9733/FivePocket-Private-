@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - termux-latest-cloud-build
+      - fix/android-fill-screen
   workflow_dispatch:
 
 permissions:

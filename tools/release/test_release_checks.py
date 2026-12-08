@@ -104,6 +104,21 @@ class Secrets(unittest.TestCase):
         self.assertIn('SECRET sources/xex.h:2: GitHub token', out.stdout)  # never waived
         self.assertNotIn('KEY sources/xex.h', out.stdout)
 
+    def test_only_the_android_arm64_turnip_shared_library_is_allowed_in_source(self):
+        rel = 'editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so'
+        elf = bytearray(64)
+        elf[:6] = b'\x7fELF\x02\x01'
+        elf[18:20] = (183).to_bytes(2, 'little')
+        out = run('scan_secrets.py', Tree({rel: bytes(elf)}).root)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn('ALLOWED ' + rel, out.stdout)
+        for name, data in ((rel.replace('arm64-v8a', 'x86_64'), bytes(elf)),
+                           (rel, b'not an ELF shared library')):
+            with self.subTest(name=name):
+                out = run('scan_secrets.py', Tree({name: data}).root)
+                self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+                self.assertIn('FILETYPE', out.stdout)
+
     def test_signing_files_fail(self):
         t = Tree({'release.jks': b'\0\1'})
         self.assertIn('FILETYPE', run('scan_secrets.py', t.root).stdout)

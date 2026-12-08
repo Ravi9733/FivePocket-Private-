@@ -51,6 +51,8 @@ HEXBYTE = re.compile(r'0x([0-9A-Fa-f]{1,2})\b')
 HEXSTR = re.compile(r'(?<![0-9A-Fa-f])([0-9A-Fa-f]{32}|[0-9A-Fa-f]{64})(?![0-9A-Fa-f])')
 KEYNAME = re.compile(r'(?i)key|aes|(?:^|_)iv(?:$|_)')
 BINARY_LIMIT = 32 << 20
+# Single source-tree Android Turnip runtime exception; all other .so files remain forbidden.
+ANDROID_TURNIP_SO = 'editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so'
 SELF = {'tools/release/scan_secrets.py', 'tools/release/forbidden-key-sha256.txt'}  # they name what they look for
 
 
@@ -130,10 +132,19 @@ def main(argv=None) -> int:
         path = root / rel
         if path.is_symlink() or not path.is_file():
             continue
-        if path.suffix.lower() in banned:
-            findings.append(f'FILETYPE {rel}: a file type that is never published')
-            continue
-        data = path.read_bytes()
+        if path.suffix.lower() == '.so' and not args.download:
+            data = path.read_bytes()
+            valid_turnip = (rel == ANDROID_TURNIP_SO and len(data) >= 20 and data[:4] == b'\x7fELF'
+                            and data[4:6] == b'\x02\x01' and int.from_bytes(data[18:20], 'little') == 183)
+            if not valid_turnip:
+                findings.append(f'FILETYPE {rel}: a shared library that is not the approved Android arm64 Turnip runtime')
+                continue
+            allowed.append(f'ALLOWED {rel}: path- and ABI-scoped Android arm64 Turnip runtime')
+        else:
+            if path.suffix.lower() in banned:
+                findings.append(f'FILETYPE {rel}: a file type that is never published')
+                continue
+            data = path.read_bytes()
         if args.download and path.suffix.lower() == '.dylib':
             listed = filetype_allow.get(hashlib.sha256(data).hexdigest())
             if not listed or not ('/' + str(rel).replace(os.sep, '/')).endswith('/' + listed[0].lstrip('/')):
