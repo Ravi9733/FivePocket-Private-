@@ -107,7 +107,7 @@ class Secrets(unittest.TestCase):
     def test_only_the_android_arm64_turnip_shared_library_is_allowed_in_source(self):
         rel = 'editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so'
         elf = bytearray(64)
-        elf[:6] = b'\\x7fELF\\x02\\x01'
+        elf[:6] = b'\x7fELF\x02\x01'
         elf[18:20] = (183).to_bytes(2, 'little')
         out = run('scan_secrets.py', Tree({rel: bytes(elf)}).root)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
