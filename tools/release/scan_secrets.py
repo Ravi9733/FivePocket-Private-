@@ -134,8 +134,8 @@ def main(argv=None) -> int:
             continue
         if path.suffix.lower() == '.so' and not args.download:
             data = path.read_bytes()
-            valid_turnip = (rel == ANDROID_TURNIP_SO and len(data) >= 20 and data[:4] == b'\\x7fELF'
-                            and data[4:6] == b'\\x02\\x01' and int.from_bytes(data[18:20], 'little') == 183)
+            valid_turnip = (rel == ANDROID_TURNIP_SO and len(data) >= 20 and data[:4] == b'\x7fELF'
+                            and data[4:6] == b'\x02\x01' and int.from_bytes(data[18:20], 'little') == 183)
             if not valid_turnip:
                 findings.append(f'FILETYPE {rel}: a shared library that is not the approved Android arm64 Turnip runtime')
                 continue
