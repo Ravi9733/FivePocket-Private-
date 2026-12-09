@@ -11,5 +11,9 @@ jobs:
         with: {python-version: '3.12'}
       - name: Names, secrets, personal details, release-check tests
         run: python3 tools/release/run_checks.py
+      - name: Game image effects reference tests
+        run: |
+          c++ -std=c++17 -O2 -Wall -Wextra runtime/game_image_effects_test.cpp -o /tmp/game-image-effects-test
+          /tmp/game-image-effects-test
       # The taint scan needs the game's files, which CI never has. It is run before every release on a machine
       # with the maintainer's own discs (see docs/RELEASING.md); its control test here proves the scanner works.
