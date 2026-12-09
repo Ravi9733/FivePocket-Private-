@@ -63,7 +63,7 @@ final class SettingSpec {
     }
 
     static SettingSpec toggle(String key, String group, String label) {
-        return new SettingSpec(key, Kind.TOGGLE, group, label, new String[0], new String[0], 0, 1, 1, 0, false, false);
+        return new SettingSpec(key, Kind.TOGGLE, group, label, new String[0], new String[0], 0, 1, 1, 0, false, false, null, null);
     }
 
     /** Next update: a toggle that is on unless the player switches it off (Menu music). */
