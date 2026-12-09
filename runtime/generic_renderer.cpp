@@ -198,6 +198,7 @@ namespace { struct HostActivityScope { const char* p; explicit HostActivityScope
 #include <iterator>
 #include <map>
 #include <memory>
+#include <new> // std::bad_alloc for optional image-effects scratch storage
 #include <mutex>
 #include <string>
 #include <unordered_map>
