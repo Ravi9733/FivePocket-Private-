@@ -7,6 +7,10 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.RenderEffect;
+import android.os.Build;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -437,6 +441,9 @@ final class UiKit {
         private long contentSince;
         private float downX, downY, dragFrom;
         private boolean dragging;
+        private final Paint appearancePaint = new Paint();
+        private ColorMatrixColorFilter appearanceFilter;
+        private int appearanceBlur;
 
         SceneView(Context context, float u, Listener listener) {
             super(context);
@@ -456,6 +463,28 @@ final class UiKit {
             if (!Scene.needsDraw(scene, next)) return;
             if (scene == null || !scene.contentKey.equals(next.contentKey)) contentSince = SystemClock.uptimeMillis();
             scene = next;
+            invalidate();
+        }
+
+        /** App-only appearance treatment; game rendering and its settings are not affected. */
+        void setAppearance(boolean bright, boolean colorful, int contrast, int blur) {
+            float saturation = colorful ? 1.35f : 1f;
+            float c = 0.70f + Math.max(0, Math.min(100, contrast)) / 100f * 0.60f;
+            float b = (1f - c) * 127.5f;
+            float tone = bright ? 1.08f : 0.92f;
+            ColorMatrix matrix = new ColorMatrix();
+            matrix.setSaturation(saturation);
+            matrix.postConcat(new ColorMatrix(new float[] {
+                    c * tone, 0, 0, 0, b, 0, c * tone, 0, 0, b, 0, 0, c * tone, 0, b, 0, 0, 0, 1, 0
+            }));
+            appearanceFilter = (colorful || contrast != 50 || bright)
+                    ? new ColorMatrixColorFilter(matrix) : null;
+            appearanceBlur = Math.max(0, Math.min(10, blur));
+            if (Build.VERSION.SDK_INT >= 31) {
+                setRenderEffect(appearanceBlur == 0 ? null
+                        : RenderEffect.createBlurEffect(appearanceBlur * 0.8f, appearanceBlur * 0.8f,
+                                android.graphics.Shader.TileMode.CLAMP));
+            }
             invalidate();
         }
 
@@ -525,7 +554,14 @@ final class UiKit {
             canvas.drawColor(MenuLayout.BACKDROP_BOTTOM);
             if (scene == null) return;
             float fade = MenuLayout.fadeAlpha(SystemClock.uptimeMillis() - contentSince);
-            painter.draw(canvas, scene, getWidth(), getHeight(), scene.panelW, scene.panelH, u, backdrop, fade);
+            if (appearanceFilter != null) {
+                appearancePaint.setColorFilter(appearanceFilter);
+                int layer = canvas.saveLayer(0, 0, getWidth(), getHeight(), appearancePaint);
+                painter.draw(canvas, scene, getWidth(), getHeight(), scene.panelW, scene.panelH, u, backdrop, fade);
+                canvas.restoreToCount(layer);
+            } else {
+                painter.draw(canvas, scene, getWidth(), getHeight(), scene.panelW, scene.panelH, u, backdrop, fade);
+            }
             if (fade < 1f) postInvalidateOnAnimation();
         }
 
