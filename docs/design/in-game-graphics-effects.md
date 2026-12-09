@@ -22,6 +22,12 @@ All controls must be persisted by the existing settings store and written to a r
 - `runtime/direct_present_spirv.h` is a checked-in generated SPIR-V header. Updating only the GLSL source would not update the shipped native shader; the header must be regenerated with the repository's pinned shader compiler and validated.
 - Existing Android settings are schema-driven (`SettingsSchema`, `SettingsPages`, `SettingsStore`, `RuntimeMapping`, `CapabilityScanner`). Adding UI rows without a native consumer is explicitly prohibited.
 
+## Additional presentation-path trace
+
+`runtime/generic_renderer.cpp`'s `Renderer::present()` resolves the guest front buffer, blits it into `presentImage`, draws the optional FPS overlay, then either calls the opt-in direct presenter or continues through the ordinary readback/CPU packing path. The direct-present condition is explicitly false for gamma/sRGB, frame interpolation, census, display-ramp and other cases. Therefore the common GPU image immediately after the guest-frame blit (and before either direct-present or readback) is the candidate shared hook. A compute pass there can affect both the normal CPU-readback output and the opt-in GPU-present output without enabling direct-present globally. This must be proven against all exceptional frame paths before implementation.
+
+The Android app's `editions/single-screen/android/app/src/main/cpp/CMakeLists.txt` builds the bootstrap/loader and GPU check, not the game renderer. The game runtime is a separately delivered library; changing only the Android app CMake target cannot change its rendering. The runtime's own build/ship pipeline and its generated shader headers are therefore part of the required delivery path.
+
 ## Implementation sequence
 
 1. Trace every production game-frame route into `Renderer::present`, including GPU-direct, CPU readback, loading/synchronous frames, gamma-ramp frames and fallback.
