@@ -476,7 +476,7 @@ final class RuntimeMapping {
         if (body == null) return null;
         int[] values = new int[] {100, 0, 100, 0};
         boolean[] seen = new boolean[4];
-        String[] lines = body.split("\\n");
+        String[] lines = body.split("\n");
         for (String source : lines) {
             String line = source.trim();
             if (line.isEmpty()) continue;
