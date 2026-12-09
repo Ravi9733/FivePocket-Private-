@@ -10797,7 +10797,12 @@ public:
                 recomp::gpu::image_effects::applyColour(rgba.data(),pixels,imageEffects);
                 if(imageEffects.blur>0) {
                     static std::vector<std::uint8_t> effectsScratch;
-                    recomp::gpu::image_effects::applyBlur(rgba.data(),width,height,imageEffects.blur,effectsScratch);
+                    try {
+                        recomp::gpu::image_effects::applyBlur(rgba.data(),width,height,imageEffects.blur,effectsScratch);
+                    } catch(const std::bad_alloc&) {
+                        // Blur is optional: allocation pressure must never crash the game renderer.
+                        GLOG("RENDER_IMAGE_EFFECTS blur=skipped reason=allocation");
+                    }
                 }
             }
         }
