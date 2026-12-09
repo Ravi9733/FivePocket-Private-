@@ -23,7 +23,8 @@ final class SettingsPages {
      * without a setting key (the "files differ" row and the two action rows) are SAVE's.
      */
     private static final String[][] ORDER = shown(new String[][] {
-            {SettingsSchema.SCALER, SettingsSchema.FSR_SHARPNESS, SettingsSchema.RENDER_SCALE, SettingsSchema.SCREEN_FILL,
+            {SettingsSchema.SCALER, SettingsSchema.FSR_SHARPNESS, SettingsSchema.IMAGE_SATURATION, SettingsSchema.IMAGE_EXPOSURE,
+                    SettingsSchema.IMAGE_CONTRAST, SettingsSchema.IMAGE_BLUR, SettingsSchema.RENDER_SCALE, SettingsSchema.SCREEN_FILL,
                     SettingsSchema.APP_ICON, SettingsSchema.LANGUAGE},   // (2026-11-22, owner: the app icon, then the game's language; last on Display)
             {SettingsSchema.FRAME_CAP, SettingsSchema.FRAME_GENERATION, SettingsSchema.FPS_OVERLAY},   // (1.2.1, owner: the clean counter row again)
             {SettingsSchema.WORLD_TRAFFIC, SettingsSchema.WORLD_PEDESTRIANS, SettingsSchema.WORLD_PARKED_CARS,
@@ -442,6 +443,10 @@ final class SettingsPages {
             case SettingsSchema.FRAME_CAP: return "The most frames the game shows each second. A lower cap runs cooler and steadier.";
             case SettingsSchema.SCALER: return "How the game picture is enlarged to fill this screen.";
             case SettingsSchema.FSR_SHARPNESS: return "How strongly FSR 1 sharpens the enlarged picture.";
+            case SettingsSchema.IMAGE_SATURATION: return "Changes the colour intensity of the live game picture.";
+            case SettingsSchema.IMAGE_EXPOSURE: return "Makes the live game picture darker or brighter.";
+            case SettingsSchema.IMAGE_CONTRAST: return "Changes the difference between dark and light parts of the game picture.";
+            case SettingsSchema.IMAGE_BLUR: return "Softens the live game picture. Higher values cost more CPU time.";
             case SettingsSchema.RENDER_SCALE: return "The size the game draws at before the picture is enlarged.";
             case SettingsSchema.FRAME_GENERATION: return "Adds a generated picture to every frame the game draws under the 30 fps cap.";
             case SettingsSchema.FPS_OVERLAY: return "Shows the frame rate in the top left corner while the game runs.";
