@@ -47,3 +47,24 @@ The Android app's `editions/single-screen/android/app/src/main/cpp/CMakeLists.tx
 - Unsupported/older runtime builds do not display active controls that cannot work.
 - Blur off has no extra render pass, image allocation or per-frame cost.
 - GPU failure returns to the existing safe presentation path without corrupting frames.
+
+
+## Runtime build and delivery audit (2026-12-10)
+
+The repository's own build documentation resolves the remaining delivery boundary:
+
+- `docs/BUILDING.md` identifies `tools/own_disc/builder.py` / `disc_builder.py` as the builder that compiles `runtime/` together with code translated from the user's own discs into the game library bundle (`.bundle`). The runtime sources are not compiled into the Android APK.
+- `runtime/README.md` states that the `*_spirv.h`, `fg_gen_spirv.h`, `frame_interp_shaders.h` and `generic_*.inc` files are generated shader outputs. For GLSL, the documented command is NDK r27 `glslc --target-env=vulkan1.1 -O SOURCE -o OUT.spv`; HLSL uses DXC 1.9. A source-only shader edit is not a complete runtime change.
+- The checked-in `.github/workflows/android-public-build.yml` builds only `:app:assemblePublic` from `editions/single-screen/android`. It does not run the own-disc builder, compile `runtime/generic_renderer.cpp`, regenerate runtime shader headers, or produce a game `.bundle`. A green Android APK workflow therefore cannot validate these effects.
+- The builder's normal pipeline requires the user's own game discs and generated local inputs. Those private inputs and the resulting game bundle must stay on the user's machine; they must not be uploaded to GitHub Actions or committed.
+- Existing runtime settings already use the app's files directory and a bounded, polled text-file contract (see `runtime/scaler_settings.h`). A graphics-effects setting must follow that same native ownership boundary and be delivered in the generated game bundle, while the Android app only writes the supported settings file.
+
+### Required end-to-end validation
+
+1. Build the native runtime/bundle locally with the user's own discs after adding the native effect code and generated SPIR-V.
+2. Run the builder's host tests and the new CPU-reference/settings/shader tests before packaging.
+3. Build the Android loader APK separately with the documented Android workflow.
+4. Import the locally built bundle, verify the runtime capability marker, then test each control in live gameplay and confirm neutral output, frame pacing, blur-off cost, and safe fallback.
+5. Keep the bundle and all disc-derived outputs local. Publish only source changes and non-game-derived test results.
+
+This means the feature cannot honestly be marked complete from the Android APK CI alone. The runtime source, generated shader, own-disc builder output, app settings contract and real-device gameplay check are all required parts of one release.
