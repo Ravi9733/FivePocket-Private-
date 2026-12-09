@@ -298,15 +298,17 @@ final class SettingsPages {
         int[] rows = rows(model, nav.column(ShellNav.SETTINGS));
         if (slotTapped < 0 || slotTapped >= rows.length) return false;
         int row = rows[slotTapped];
-        if (!highlighted(model, nav, row)) {
-            if (model.focusOn(row)) follow(model, nav);
-        } else if (blocked(model, row) != null) {
+        if (blocked(model, row) != null) {
             return true;   // unavailable here: the tap is the row's, and does nothing
-        } else if (base == MenuLayout.HIT_ARROW_LEFT || base == MenuLayout.HIT_ARROW_RIGHT) {
+        }
+        // A touch is a direct selection, not a two-step gamepad focus operation. The model still owns
+        // validation and activation; tapRow/tapArrow focus the row before applying the requested action.
+        if (base == MenuLayout.HIT_ARROW_LEFT || base == MenuLayout.HIT_ARROW_RIGHT) {
             model.tapArrow(row, base == MenuLayout.HIT_ARROW_LEFT ? -1 : 1);
         } else {
-            model.tapRow(row);   // A on a switch or an action row; nothing on the others
+            model.tapRow(row);
         }
+        follow(model, nav);
         return true;
     }
 
