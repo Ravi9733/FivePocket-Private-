@@ -324,6 +324,11 @@ final class LauncherScreen implements Screen, UiKit.Listener {
         return view;
     }
 
+    /** Applies the app-owned appearance preferences to the launcher's scene only. */
+    void applyAppearance(boolean bright, boolean colorful, int contrast, int blur) {
+        if (view != null) view.setAppearance(bright, colorful, contrast, blur);
+    }
+
     // ------------------------------------------------------------------------------------------ commands
 
     @Override public boolean onNav(int command, boolean repeat) {
