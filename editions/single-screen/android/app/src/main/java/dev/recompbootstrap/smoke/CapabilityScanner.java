@@ -43,6 +43,7 @@ final class CapabilityScanner {
         for (String path : RuntimeMapping.runtimeFiles()) names.add(RuntimeMapping.name(path));
         names.add(RuntimeMapping.name(RuntimeMapping.GSR_SWITCH));
         names.add(Capabilities.GSR1_MARKER);
+        names.add(Capabilities.GAME_IMAGE_EFFECTS_MARKER);
         names.add(Capabilities.WORLD_LOD_MARKER);
         names.add(Capabilities.FRAME_GENERATION_MARKER);
         names.add(Capabilities.FRAME_GENERATION_AUTO_MARKER);
