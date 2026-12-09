@@ -73,6 +73,7 @@ final class LauncherScreen implements Screen, UiKit.Listener {
         gameLauncher = findGameLauncher();
         menu = new LauncherMenu(gameLauncher != null, ShipApplication.playerApp(), ShipApplication.publicApp());
         view = new UiKit.SceneView(host.activity(), host.unit(), this);
+        applyStoredAppearance();
         settings = new SettingsScreen(host, this, nav);
         settings.attach(view);
         about = new AboutScreen(host, this, nav);
@@ -144,6 +145,7 @@ final class LauncherScreen implements Screen, UiKit.Listener {
     }
 
     @Override public void onShown() {
+        applyStoredAppearance();
         watchControllers(true);
         refresh();
     }
@@ -327,6 +329,19 @@ final class LauncherScreen implements Screen, UiKit.Listener {
     /** Applies the app-owned appearance preferences to the launcher's scene only. */
     void applyAppearance(boolean bright, boolean colorful, int contrast, int blur) {
         if (view != null) view.setAppearance(bright, colorful, contrast, blur);
+    }
+
+    /** Restores app-owned appearance choices on every launcher return and process start. */
+    private void applyStoredAppearance() {
+        android.content.SharedPreferences prefs = host.activity().getSharedPreferences("fivepocket_appearance", Activity.MODE_PRIVATE);
+        int theme = prefs.getInt("theme", 0);
+        boolean bright = theme == 2 || (theme == 0
+                && (host.activity().getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES);
+        applyAppearance(bright, prefs.getBoolean("colorful", false), prefs.getInt("contrast", 50), prefs.getInt("blur", 0));
+        android.view.WindowManager.LayoutParams lp = host.activity().getWindow().getAttributes();
+        lp.screenBrightness = Math.max(0.30f, Math.min(1f, prefs.getInt("brightness", 100) / 100f));
+        host.activity().getWindow().setAttributes(lp);
     }
 
     // ------------------------------------------------------------------------------------------ commands
