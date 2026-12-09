@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - termux-latest-cloud-build
+      - feature/in-game-graphics-effects
   workflow_dispatch:
 
 permissions:
