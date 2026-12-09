@@ -46,6 +46,7 @@ final class RuntimeMapping {
     static final String SCALER_TXT = "settings/scaler.txt";                // value: fsr1 | cubic | nearest | gsr1 (v462)
     static final String SHARPNESS_TXT = "settings/fsr-sharpness.txt";      // value: stops 0..4, e.g. 0.5 (v462)
     static final String RENDER_SCALE_TXT = "settings/render-scale.txt";    // value: percent 50..200, e.g. 75 (v463)
+    static final String IMAGE_EFFECTS_TXT = "settings/game-image-effects.txt"; // native renderer settings
     static final String WORLD_LOAD_TXT = "settings/world-load.txt";        // value: lines key=N (v461)
     static final String LIMIT30 = "private-trace/diag-v280-limit30";       // switch: the game's own 30 fps limit
     static final String LIMIT60 = "private-trace/diag-v280-limit60";       // switch: forces 60 over limit30; only ever removed here
@@ -89,7 +90,7 @@ final class RuntimeMapping {
     static final String GSR_SWITCH = "private-trace/diag-v460-scale-gsr1";
 
     private static final List<String> SETTING_FILES = Collections.unmodifiableList(Arrays.asList(
-            SETTINGS_JSON, CAPABILITIES_CACHE, SCALER_TXT, SHARPNESS_TXT, RENDER_SCALE_TXT, WORLD_LOAD_TXT,
+            SETTINGS_JSON, CAPABILITIES_CACHE, SCALER_TXT, SHARPNESS_TXT, RENDER_SCALE_TXT, IMAGE_EFFECTS_TXT, WORLD_LOAD_TXT,
             LIMIT30, LIMIT60, PACE_40, PACE_30, PACE_24, PACE_AUTO, PACE_AUTO_LOW, FG_BETWEEN, FG_AHEAD, SCALE_FSR1, SCALE_CUBIC, SCALE_LINEAR,
             FSR1_STOPS, FPS_OVERLAY, INPUT_UNBUFFERED, MODS_TXT, LANGUAGE_TXT));
     /**
@@ -219,6 +220,17 @@ final class RuntimeMapping {
             int scale = capabilities.effective(SettingsSchema.RENDER_SCALE, settings.get(SettingsSchema.RENDER_SCALE));
             want.put(RENDER_SCALE_TXT, scale == SettingsSchema.RENDER_SCALE_100 ? null
                     : text(SettingsSchema.spec(SettingsSchema.RENDER_SCALE).choiceIds[scale]));
+        }
+        
+        // Native image effects are written only when this runtime advertises the file and implementation marker.
+        if (capabilities.reads(IMAGE_EFFECTS_TXT) && capabilities.has(Capabilities.GAME_IMAGE_EFFECTS_MARKER)) {
+            int saturation = capabilities.effective(SettingsSchema.IMAGE_SATURATION, settings.get(SettingsSchema.IMAGE_SATURATION));
+            int exposure = capabilities.effective(SettingsSchema.IMAGE_EXPOSURE, settings.get(SettingsSchema.IMAGE_EXPOSURE));
+            int contrast = capabilities.effective(SettingsSchema.IMAGE_CONTRAST, settings.get(SettingsSchema.IMAGE_CONTRAST));
+            int blur = capabilities.effective(SettingsSchema.IMAGE_BLUR, settings.get(SettingsSchema.IMAGE_BLUR));
+            boolean neutral = saturation == 100 && exposure == 0 && contrast == 100 && blur == 0;
+            want.put(IMAGE_EFFECTS_TXT, neutral ? null : text("saturation=" + saturation + "\nexposure=" + (exposure * 10)
+                    + "\ncontrast=" + contrast + "\nblur=" + blur));
         }
 
         // Frame generation: one switch file per order, named only when the row is live (the build announces its
@@ -350,6 +362,15 @@ final class RuntimeMapping {
             int index = parseRenderScale(content(files, RENDER_SCALE_TXT));
             if (index >= 0) settings = supported(settings, capabilities, SettingsSchema.RENDER_SCALE, index);
         }
+        if (on(files, capabilities, IMAGE_EFFECTS_TXT) && capabilities.has(Capabilities.GAME_IMAGE_EFFECTS_MARKER)) {
+            int[] effects = parseImageEffects(content(files, IMAGE_EFFECTS_TXT));
+            if (effects != null) {
+                settings = supported(settings, capabilities, SettingsSchema.IMAGE_SATURATION, effects[0]);
+                settings = supported(settings, capabilities, SettingsSchema.IMAGE_EXPOSURE, effects[1]);
+                settings = supported(settings, capabilities, SettingsSchema.IMAGE_CONTRAST, effects[2]);
+                settings = supported(settings, capabilities, SettingsSchema.IMAGE_BLUR, effects[3]);
+            }
+        }
 
         // Frame generation as the game decides it: the between file wins over the ahead file, and neither makes a
         // picture unless the pacer's 30 fps cap is the cap in force. In a build whose row is not live this stays off.
@@ -447,6 +468,43 @@ final class RuntimeMapping {
                 : on(files, capabilities, SCALE_FSR1) ? SettingsSchema.SCALER_FSR1
                 : on(files, capabilities, SCALE_CUBIC) ? SettingsSchema.SCALER_BICUBIC
                 : on(files, capabilities, SCALE_LINEAR) ? SCALER_LINEAR : SettingsSchema.SCALER_NEAREST;
+    }
+
+    /** Strict inverse of runtime/game_image_effects.h's four-key settings file. */
+    private static int[] parseImageEffects(byte[] raw) {
+        String body = trimmed(raw, 128);
+        if (body == null) return null;
+        int[] values = new int[] {100, 0, 100, 0};
+        boolean[] seen = new boolean[4];
+        String[] lines = body.split("\\n");
+        for (String source : lines) {
+            String line = source.trim();
+            if (line.isEmpty()) continue;
+            int eq = line.indexOf('=');
+            if (eq <= 0 || eq != line.lastIndexOf('=')) return null;
+            String key = line.substring(0, eq).trim();
+            String number = line.substring(eq + 1).trim();
+            final int index;
+            if ("saturation".equals(key)) index = 0;
+            else if ("exposure".equals(key)) index = 1;
+            else if ("contrast".equals(key)) index = 2;
+            else if ("blur".equals(key)) index = 3;
+            else return null;
+            if (seen[index] || number.isEmpty()) return null;
+            for (int i = 0; i < number.length(); i++) {
+                char c = number.charAt(i);
+                if ((i == 0 && c == '-' && index == 1) || (c >= '0' && c <= '9')) continue;
+                return null;
+            }
+            try { values[index] = Integer.parseInt(number); }
+            catch (NumberFormatException badNumber) { return null; }
+            seen[index] = true;
+        }
+        for (boolean present : seen) if (!present) return null;
+        if (values[0] < 0 || values[0] > 200 || values[1] < -40 || values[1] > 40
+                || values[1] % 10 != 0 || values[2] < 0 || values[2] > 200 || values[3] < 0 || values[3] > 4) return null;
+        values[1] /= 10;
+        return values;
     }
 
     /** The word of scaler.txt for a row value. */
