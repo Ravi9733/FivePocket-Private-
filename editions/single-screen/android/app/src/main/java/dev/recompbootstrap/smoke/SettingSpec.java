@@ -29,9 +29,10 @@ final class SettingSpec {
      * original game, shown as "85 %" and, at the default (100), as "Original".
      */
     private final boolean tenths;
+    private final String suffix, neutralLabel;
 
     private SettingSpec(String key, Kind kind, String group, String label, String[] choiceIds, String[] choiceLabels,
-            int min, int max, int step, int defaultValue, boolean numericIds, boolean tenths) {
+            int min, int max, int step, int defaultValue, boolean numericIds, boolean tenths, String suffix, String neutralLabel) {
         this.key = key;
         this.kind = kind;
         this.group = group;
@@ -44,6 +45,8 @@ final class SettingSpec {
         this.defaultValue = defaultValue;
         this.numericIds = numericIds;
         this.tenths = tenths;
+        this.suffix = suffix;
+        this.neutralLabel = neutralLabel;
         if (step < 1 || max < min || !valid(defaultValue) || choiceIds.length != choiceLabels.length) {
             throw new IllegalArgumentException("bad definition of the setting " + key);
         }
@@ -51,12 +54,12 @@ final class SettingSpec {
 
     static SettingSpec choice(String key, String group, String label, String[] ids, String[] labels, int defaultIndex,
             boolean numericIds) {
-        return new SettingSpec(key, Kind.CHOICE, group, label, ids, labels, 0, ids.length - 1, 1, defaultIndex, numericIds, false);
+        return new SettingSpec(key, Kind.CHOICE, group, label, ids, labels, 0, ids.length - 1, 1, defaultIndex, numericIds, false, null, null);
     }
 
     static SettingSpec slider(String key, String group, String label, int min, int max, int step, int defaultValue,
             boolean tenths) {
-        return new SettingSpec(key, Kind.SLIDER, group, label, new String[0], new String[0], min, max, step, defaultValue, false, tenths);
+        return new SettingSpec(key, Kind.SLIDER, group, label, new String[0], new String[0], min, max, step, defaultValue, false, tenths, null, null);
     }
 
     static SettingSpec toggle(String key, String group, String label) {
@@ -65,7 +68,13 @@ final class SettingSpec {
 
     /** Next update: a toggle that is on unless the player switches it off (Menu music). */
     static SettingSpec toggleOn(String key, String group, String label) {
-        return new SettingSpec(key, Kind.TOGGLE, group, label, new String[0], new String[0], 0, 1, 1, 1, false, false);
+        return new SettingSpec(key, Kind.TOGGLE, group, label, new String[0], new String[0], 0, 1, 1, 1, false, false, null, null);
+    }
+
+    static SettingSpec sliderFormatted(String key, String group, String label, int min, int max, int step,
+            int defaultValue, String suffix, String neutralLabel) {
+        return new SettingSpec(key, Kind.SLIDER, group, label, new String[0], new String[0], min, max, step,
+                defaultValue, false, false, suffix, neutralLabel);
     }
 
     /** True for a value this setting can hold: inside the range and on the step. */
@@ -78,6 +87,8 @@ final class SettingSpec {
         if (!valid(value)) throw new IllegalArgumentException(value + " is not a value of the setting " + key);
         if (kind == Kind.CHOICE) return choiceLabels[value];
         if (kind == Kind.TOGGLE) return value == 1 ? "On" : "Off";
+        if (neutralLabel != null && value == defaultValue) return neutralLabel;
+        if (suffix != null) return value + suffix;
         if (tenths) return value / 10 + "." + value % 10 + " (0 = sharpest)";
         return value == defaultValue ? "Original" : value + " %";
     }
