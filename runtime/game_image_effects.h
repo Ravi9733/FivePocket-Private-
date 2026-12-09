@@ -102,20 +102,54 @@ inline void applyBlur(std::uint8_t* rgba,unsigned width,unsigned height,int radi
     const std::size_t bytes=std::size_t(width)*height*4;
     if(bytes/4!=std::size_t(width)*height)return;
     scratch.resize(bytes);
-    for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x) {
-        const unsigned lo=x>unsigned(radius)?x-radius:0,hi=std::min(width-1,x+unsigned(radius));
-        unsigned sum[3]={0,0,0},count=hi-lo+1;
-        for(unsigned xx=lo;xx<=hi;++xx){const auto* p=rgba+(std::size_t(y)*width+xx)*4;for(unsigned c=0;c<3;++c)sum[c]+=p[c];}
-        auto* q=scratch.data()+(std::size_t(y)*width+x)*4;
-        for(unsigned c=0;c<3;++c)q[c]=static_cast<std::uint8_t>((sum[c]+count/2)/count);
-        q[3]=rgba[(std::size_t(y)*width+x)*4+3];
+    // Horizontal sliding window: O(width*height), independent of blur radius.
+    for(unsigned y=0;y<height;++y) {
+        unsigned sum[3]={0,0,0};
+        unsigned count=std::min(width-1,unsigned(radius))+1;
+        for(unsigned xx=0;xx<count;++xx) {
+            const auto* p=rgba+(std::size_t(y)*width+xx)*4;
+            for(unsigned c=0;c<3;++c)sum[c]+=p[c];
+        }
+        for(unsigned x=0;x<width;++x) {
+            auto* q=scratch.data()+(std::size_t(y)*width+x)*4;
+            for(unsigned c=0;c<3;++c)q[c]=static_cast<std::uint8_t>((sum[c]+count/2)/count);
+            q[3]=rgba[(std::size_t(y)*width+x)*4+3];
+            if(x>=unsigned(radius)) {
+                const auto* p=rgba+(std::size_t(y)*width+x-unsigned(radius))*4;
+                for(unsigned c=0;c<3;++c)sum[c]-=p[c];
+                --count;
+            }
+            const unsigned add=x+unsigned(radius)+1;
+            if(add<width) {
+                const auto* p=rgba+(std::size_t(y)*width+add)*4;
+                for(unsigned c=0;c<3;++c)sum[c]+=p[c];
+                ++count;
+            }
+        }
     }
-    for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x) {
-        const unsigned lo=y>unsigned(radius)?y-radius:0,hi=std::min(height-1,y+unsigned(radius));
-        unsigned sum[3]={0,0,0},count=hi-lo+1;
-        for(unsigned yy=lo;yy<=hi;++yy){const auto* p=scratch.data()+(std::size_t(yy)*width+x)*4;for(unsigned c=0;c<3;++c)sum[c]+=p[c];}
-        auto* q=rgba+(std::size_t(y)*width+x)*4;
-        for(unsigned c=0;c<3;++c)q[c]=static_cast<std::uint8_t>((sum[c]+count/2)/count);
+    // Vertical sliding window over the horizontal result.
+    for(unsigned x=0;x<width;++x) {
+        unsigned sum[3]={0,0,0};
+        unsigned count=std::min(height-1,unsigned(radius))+1;
+        for(unsigned yy=0;yy<count;++yy) {
+            const auto* p=scratch.data()+(std::size_t(yy)*width+x)*4;
+            for(unsigned c=0;c<3;++c)sum[c]+=p[c];
+        }
+        for(unsigned y=0;y<height;++y) {
+            auto* q=rgba+(std::size_t(y)*width+x)*4;
+            for(unsigned c=0;c<3;++c)q[c]=static_cast<std::uint8_t>((sum[c]+count/2)/count);
+            if(y>=unsigned(radius)) {
+                const auto* p=scratch.data()+(std::size_t(y-unsigned(radius))*width+x)*4;
+                for(unsigned c=0;c<3;++c)sum[c]-=p[c];
+                --count;
+            }
+            const unsigned add=y+unsigned(radius)+1;
+            if(add<height) {
+                const auto* p=scratch.data()+(std::size_t(add)*width+x)*4;
+                for(unsigned c=0;c<3;++c)sum[c]+=p[c];
+                ++count;
+            }
+        }
     }
 }
 
