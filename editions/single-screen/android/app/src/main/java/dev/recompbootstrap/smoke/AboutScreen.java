@@ -425,7 +425,7 @@ final class AboutScreen {
     boolean enterable() {
         int section = nav.column(ShellNav.ABOUT);
         return section != ShellPages.ABOUT_SELF_TEST && section != ShellPages.ABOUT_CAPTURES && section != ShellPages.ABOUT_DIAGNOSTICS
-                && section != ShellPages.ABOUT_GPU_TRY
+                && section != ShellPages.ABOUT_GPU_TRY && section != ShellPages.ABOUT_APPEARANCE
                 && ShellPages.aboutScrollable(lines().size());
     }
 
