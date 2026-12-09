@@ -32,6 +32,7 @@ final class SettingsSchema {
     static final int MY_MUSIC_OFF = 0, MY_MUSIC_EVERYWHERE = 1, MY_MUSIC_SHUFFLE = 0, MY_MUSIC_IN_ORDER = 1;
 
     static final String FRAME_CAP = "frameCap", SCALER = "scaler", FSR_SHARPNESS = "fsrSharpnessTenths",
+            IMAGE_SATURATION = "imageSaturation", IMAGE_EXPOSURE = "imageExposure", IMAGE_CONTRAST = "imageContrast", IMAGE_BLUR = "imageBlur",
             RENDER_SCALE = "renderScalePercent", FRAME_GENERATION = "frameGeneration", FPS_OVERLAY = "fpsOverlay",
             WORLD_TRAFFIC = "worldTraffic", WORLD_PEDESTRIANS = "worldPedestrians", WORLD_PARKED_CARS = "worldParkedCars",
             WORLD_SCENARIO_PEDESTRIANS = "worldScenarioPedestrians", WORLD_DRAW_DISTANCE = "worldDrawDistance",
@@ -88,6 +89,10 @@ final class SettingsSchema {
                     new String[] {"FSR 1 (default)", "Snapdragon GSR 1", "Bicubic", "Nearest"},
                     SCALER_FSR1, false),
             SettingSpec.slider(FSR_SHARPNESS, "Picture", "FSR sharpness", 0, 40, 1, SHARPNESS_DEFAULT, true),
+            SettingSpec.sliderFormatted(IMAGE_SATURATION, "Picture", "Colorful", 0, 200, 10, 100, " %", "Original"),
+            SettingSpec.sliderFormatted(IMAGE_EXPOSURE, "Picture", "Dark / Bright", -4, 4, 1, 0, " stops", "Neutral"),
+            SettingSpec.sliderFormatted(IMAGE_CONTRAST, "Picture", "Contrast", 0, 200, 10, 100, " %", "Original"),
+            SettingSpec.sliderFormatted(IMAGE_BLUR, "Picture", "Blur", 0, 4, 1, 0, " px", "Off"),
             // The named steps of lane fsr-modes (render_scale.h: 8, 12, 14, 16, 18, 20 and 24 sixteenths of 1280x720).
             // 100 must stay at index RENDER_SCALE_100.
             SettingSpec.choice(RENDER_SCALE, "Picture", "Render resolution",
