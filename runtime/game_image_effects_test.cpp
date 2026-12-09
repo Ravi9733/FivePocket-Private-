@@ -32,6 +32,16 @@ int main() {
     applyColour(grey,1,vivid);
     assert(grey[0]==100 && grey[1]==100 && grey[2]==100 && grey[3]==33);
 
+    Settings monochrome{};monochrome.saturation=0;
+    std::uint8_t red[]={255,0,0,91};
+    applyColour(red,1,monochrome);
+    assert(red[0]==red[1] && red[1]==red[2] && red[3]==91);
+
+    Settings brighter{};brighter.exposure=10;
+    std::uint8_t mid[]={80,100,120,44};
+    applyColour(mid,1,brighter);
+    assert(mid[0]>80 && mid[1]>100 && mid[2]>120 && mid[3]==44);
+
     std::uint8_t row[]={0,0,0,255, 255,255,255,128, 0,0,0,64};
     std::vector<std::uint8_t> scratch;
     applyBlur(row,3,1,1,scratch);
