@@ -16,6 +16,7 @@ constexpr int ExposureMin=-40, ExposureMax=40, ExposureDefault=0; // tenths of a
 constexpr int ContrastMin=0, ContrastMax=200, ContrastDefault=100;
 constexpr int BlurMin=0, BlurMax=4, BlurDefault=0;
 constexpr std::size_t TextCap=128;
+constexpr const char* CapabilityMarker="recomp-cap:game-image-effects1";
 
 struct Settings {
     int saturation=SaturationDefault;
@@ -77,7 +78,7 @@ inline std::uint8_t channel(float x) noexcept {
 
 // RGBA8 reference. Alpha is preserved. A zero-blur neutral configuration is byte-exact.
 inline void applyColour(std::uint8_t* rgba,std::size_t pixels,const Settings& s) noexcept {
-    if(!rgba || !s.active() || pixels==0)return;
+    if(!rgba || pixels==0 || (s.saturation==SaturationDefault && s.exposure==ExposureDefault && s.contrast==ContrastDefault))return;
     const float sat=float(s.saturation)/100.0f;
     const float con=float(s.contrast)/100.0f;
     const float exposure=std::exp2(float(s.exposure)/10.0f);
