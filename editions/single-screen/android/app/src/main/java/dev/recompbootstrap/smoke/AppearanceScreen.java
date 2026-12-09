@@ -155,7 +155,8 @@ final class AppearanceScreen implements Screen {
         setTextColors(root, color);
         owner.applyAppearance(bright, prefs.getBoolean(COLORFUL, false), prefs.getInt(CONTRAST, 50), prefs.getInt(BLUR, 0));
         WindowManager.LayoutParams lp = host.activity().getWindow().getAttributes();
-        int brightness = prefs.getInt(BRIGHTNESS, 0);\n        lp.screenBrightness = brightness == 0 ? -1f : Math.max(0.30f, Math.min(1f, brightness / 100f));
+        int brightness = prefs.getInt(BRIGHTNESS, 0);
+        lp.screenBrightness = brightness == 0 ? -1f : Math.max(0.30f, Math.min(1f, brightness / 100f));
         host.activity().getWindow().setAttributes(lp);
     }
 
