@@ -430,8 +430,12 @@ final class LauncherScreen implements Screen, UiKit.Listener {
         } else if (base == MenuLayout.HIT_COLUMN && landing()) {
             carryOut(tab, nav.tapTile(index), NavInput.NONE, false);   // (2026-11-08: a landing tile starts at once, from the tab bar too)
         } else if (base == MenuLayout.HIT_COLUMN) {
-            // The highlighted item: as A. Any other: the highlight only moves there.
-            carryOut(tab, nav.tapColumn(index, enterable(tab)), NavInput.NONE, false);
+            // A touch selects and opens a settings category in one action; gamepad navigation remains two-step.
+            int answer = nav.tapColumn(index, enterable(tab));
+            if (tab == ShellNav.SETTINGS && answer == ShellNav.MOVED && nav.column(tab) == index) {
+                answer = nav.tapColumn(index, enterable(tab));
+            }
+            carryOut(tab, answer, NavInput.NONE, false);
         }
     }
 
