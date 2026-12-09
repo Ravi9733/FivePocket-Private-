@@ -317,7 +317,7 @@ final class AboutScreen {
             case ShellPages.ABOUT_BUILD: return namesBlock.isEmpty() ? codeLine : codeLine + "\n\n" + namesBlock;
             case ShellPages.ABOUT_NOTICES: return Scene.reflow(ship ? licenceNoticesPlain() : licenceNotices());
             case ShellPages.ABOUT_CAPTURES: return captures;
-            case ShellPages.ABOUT_GPU_TRY: return GpuSupport.tryAnywayText(false);
+            case ShellPages.ABOUT_GPU_TRY: return GpuSupport.tryAnywayText(false);\n            case ShellPages.ABOUT_APPEARANCE: return "Change the app appearance without changing game graphics or saved game data. Open this section to adjust theme, colors, contrast, blur and app brightness.";
             default: return ShellPages.TEXT_SELF_TEST;
         }
     }
