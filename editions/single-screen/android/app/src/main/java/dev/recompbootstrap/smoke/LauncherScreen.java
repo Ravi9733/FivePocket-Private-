@@ -192,6 +192,7 @@ final class LauncherScreen implements Screen, UiKit.Listener {
 
     /** The activity came back to the front (after the game or the controller check): look at the files again. */
     @Override public void onAppBack() {
+        applyStoredAppearance();
         refresh();
     }
 
@@ -340,7 +341,14 @@ final class LauncherScreen implements Screen, UiKit.Listener {
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES);
         applyAppearance(bright, prefs.getBoolean("colorful", false), prefs.getInt("contrast", 50), prefs.getInt("blur", 0));
         android.view.WindowManager.LayoutParams lp = host.activity().getWindow().getAttributes();
-        lp.screenBrightness = Math.max(0.30f, Math.min(1f, prefs.getInt("brightness", 100) / 100f));
+        int brightness = prefs.getInt("brightness", 0);
+        lp.screenBrightness = brightness == 0 ? -1f : Math.max(0.30f, Math.min(1f, brightness / 100f));
+        android.view.Window window = host.activity().getWindow();
+        window.setStatusBarColor(bright ? android.graphics.Color.rgb(245, 247, 250) : android.graphics.Color.rgb(18, 23, 31));
+        window.setNavigationBarColor(bright ? android.graphics.Color.rgb(245, 247, 250) : android.graphics.Color.rgb(18, 23, 31));
+        int flags = window.getDecorView().getSystemUiVisibility();
+        int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        window.getDecorView().setSystemUiVisibility(bright ? flags | lightFlags : flags & ~lightFlags);
         host.activity().getWindow().setAttributes(lp);
     }
 
