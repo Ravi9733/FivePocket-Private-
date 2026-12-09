@@ -86,9 +86,9 @@ inline void applyColour(std::uint8_t* rgba,std::size_t pixels,const Settings& s)
         auto* p=rgba+i*4;
         const float r=float(p[0]),g=float(p[1]),b=float(p[2]);
         const float luma=0.2126f*r+0.7152f*g+0.0722f*b;
-        const float rr=((luma+(r-luma)*sat-127.5f)*con+127.5f)*exposure;
-        const float gg=((luma+(g-luma)*sat-127.5f)*con+127.5f)*exposure;
-        const float bb=((luma+(b-luma)*sat-127.5f)*con+127.5f)*exposure;
+        const float rr=((luma+(r-luma)*sat)*exposure-127.5f)*con+127.5f;
+        const float gg=((luma+(g-luma)*sat)*exposure-127.5f)*con+127.5f;
+        const float bb=((luma+(b-luma)*sat)*exposure-127.5f)*con+127.5f;
         p[0]=channel(rr);p[1]=channel(gg);p[2]=channel(bb);
     }
 }
