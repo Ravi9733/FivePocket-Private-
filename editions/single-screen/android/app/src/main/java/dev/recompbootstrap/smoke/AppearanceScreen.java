@@ -95,11 +95,10 @@ final class AppearanceScreen implements Screen {
         });
 
         addLabel("App brightness");
-        brightnessValue = addValue(prefs.getInt(BRIGHTNESS, 100) + "%");
-        addSeekBar(prefs.getInt(BRIGHTNESS, 100), 100, value -> {
-            int safe = Math.max(30, value);
-            prefs.edit().putInt(BRIGHTNESS, safe).apply();
-            brightnessValue.setText(safe + "%");
+        brightnessValue = addValue(brightnessLabel(prefs.getInt(BRIGHTNESS, 0)));
+        addSeekBar(prefs.getInt(BRIGHTNESS, 0), 100, value -> {
+            prefs.edit().putInt(BRIGHTNESS, value).apply();
+            brightnessValue.setText(brightnessLabel(value));
             apply();
         });
 
@@ -146,11 +145,17 @@ final class AppearanceScreen implements Screen {
                 && (host.activity().getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES);
         root.setBackgroundColor(bright ? Color.rgb(245, 247, 250) : Color.rgb(18, 23, 31));
+        android.view.Window window = host.activity().getWindow();
+        window.setStatusBarColor(bright ? Color.rgb(245, 247, 250) : Color.rgb(18, 23, 31));
+        window.setNavigationBarColor(bright ? Color.rgb(245, 247, 250) : Color.rgb(18, 23, 31));
+        int flags = window.getDecorView().getSystemUiVisibility();
+        int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        window.getDecorView().setSystemUiVisibility(bright ? flags | lightFlags : flags & ~lightFlags);
         int color = bright ? Color.rgb(25, 31, 42) : Color.WHITE;
         setTextColors(root, color);
         owner.applyAppearance(bright, prefs.getBoolean(COLORFUL, false), prefs.getInt(CONTRAST, 50), prefs.getInt(BLUR, 0));
         WindowManager.LayoutParams lp = host.activity().getWindow().getAttributes();
-        lp.screenBrightness = Math.max(0.30f, Math.min(1f, prefs.getInt(BRIGHTNESS, 100) / 100f));
+        int brightness = prefs.getInt(BRIGHTNESS, 0);\n        lp.screenBrightness = brightness == 0 ? -1f : Math.max(0.30f, Math.min(1f, brightness / 100f));
         host.activity().getWindow().setAttributes(lp);
     }
 
@@ -159,6 +164,10 @@ final class AppearanceScreen implements Screen {
             View child = layout.getChildAt(i);
             if (child instanceof TextView) ((TextView) child).setTextColor(color);
         }
+    }
+
+    private static String brightnessLabel(int value) {
+        return value == 0 ? "System default" : value + "%";
     }
 
     private int textColor() {
