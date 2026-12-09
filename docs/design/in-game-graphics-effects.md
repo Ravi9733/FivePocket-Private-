@@ -61,7 +61,9 @@ The branch now contains an initial end-to-end contract, but it is not yet a perf
 Known limitations still blocking a finished build:
 
 - Active effects currently use CPU readback and CPU processing, not a dedicated Vulkan post-process shader. This can reduce frame rate, especially with Blur; the GPU shader/SPIR-V path and profiling remain required before release.
-- The renderer and app have not yet been compiled together in this branch, and no device gameplay test has been run.
+- The Android app settings code compiled successfully in the GitHub Android public-APK workflow for commit `871d4d0138156d4ae7bcb588e74bbefa04937891`; the APK artifact was uploaded. This validates the app build only, not the native game runtime bundle.
+- The host-side image-effects reference test passed in release-check run `48415001440`. The overall release-check job still fails later in the repository's pre-existing secret scan because it flags `editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so` as an unsupported file type; this is separate from the effects test.
+- The native `generic_renderer.cpp` integration has not yet been compiled into a game `.bundle`, and no device gameplay test has been run.
 - Frame-generation, display-ramp, exceptional present and fallback paths still require a full route audit against the new active-effects branch before claiming complete coverage.
 
 ## Runtime build and delivery audit (2026-12-10)
