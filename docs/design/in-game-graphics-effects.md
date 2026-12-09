@@ -49,6 +49,21 @@ The Android app's `editions/single-screen/android/app/src/main/cpp/CMakeLists.tx
 - GPU failure returns to the existing safe presentation path without corrupting frames.
 
 
+## First implementation slice (2026-12-10)
+
+The branch now contains an initial end-to-end contract, but it is not yet a performance-complete release:
+
+- `runtime/game_image_effects.h` defines strict parsing for `settings/game-image-effects.txt`, neutral defaults, a capability marker, CPU colour-reference math and a separable blur reference.
+- `runtime/generic_renderer.cpp` polls that file every 120 presents. When any effect is active, it opts out of the GPU-direct shortcut and applies the transforms to the returned RGBA frame after the established readback. With all settings neutral, the old direct-present decision and output path are unchanged.
+- The Android settings schema now has Colorful, Dark / Bright, Contrast and Blur controls. Runtime mapping writes the settings file only when both the file name and the native capability marker are found in the installed game library; older libraries do not expose active controls.
+- `runtime/game_image_effects_test.cpp` contains host-side parser, neutral-colour and blur checks. The release-check workflow compiles and runs this test.
+
+Known limitations still blocking a finished build:
+
+- Active effects currently use CPU readback and CPU processing, not a dedicated Vulkan post-process shader. This can reduce frame rate, especially with Blur; the GPU shader/SPIR-V path and profiling remain required before release.
+- The renderer and app have not yet been compiled together in this branch, and no device gameplay test has been run.
+- Frame-generation, display-ramp, exceptional present and fallback paths still require a full route audit against the new active-effects branch before claiming complete coverage.
+
 ## Runtime build and delivery audit (2026-12-10)
 
 The repository's own build documentation resolves the remaining delivery boundary:
