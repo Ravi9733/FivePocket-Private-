@@ -32,8 +32,6 @@ final class LauncherScreen implements Screen, UiKit.Listener {
     private AboutScreen about;
     private UiKit.SceneView view;
     private int detection;               // only the newest detection's result is shown
-    /** Start Story Mode once after the first successful readiness check; setup screens may return here. */
-    private boolean autoStartPending = true;
     private String controller;           // the gamepad's name when the screen was last shown, or null
     /** The last start this screen made, until its outcome has been looked at. */
     private final LaunchOutcome.Watch lastStart = new LaunchOutcome.Watch();
@@ -293,22 +291,6 @@ final class LauncherScreen implements Screen, UiKit.Listener {
                     menu.setSandbox(sandbox[0]);
                     menu.setInstall(found[0], ship[0].bundled() ? ship[0] : null);
                     render();
-                    // First launch: go straight to Story Mode once the normal install checks have answered.
-                    // If setup is required, open the existing setup flow and try again when it returns.
-                    if (autoStartPending) {
-                        LauncherMenu.Action startup = menu.tap(LauncherMenu.PRIMARY, host.gameRunning());
-                        if (startup == LauncherMenu.Action.PLAY) {
-                            autoStartPending = false;
-                            perform(startup);
-                        } else if (startup == LauncherMenu.Action.OPEN_GAME_FILES_SETUP
-                                || startup == LauncherMenu.Action.OPEN_FIRST_SCREEN) {
-                            perform(startup);
-                        } else {
-                            // Do not loop on a missing developer install, GPU consent, an existing game, or a refusal.
-                            autoStartPending = false;
-                            if (startup != LauncherMenu.Action.NONE) perform(startup);
-                        }
-                    }
                 }
             }
         });
