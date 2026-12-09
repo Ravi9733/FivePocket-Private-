@@ -40,6 +40,7 @@ final class Capabilities {
      * without it (v463) brings every render size to 1280x720 first.
      */
     static final String GSR1_MARKER = "recomp-cap:gsr1";
+    static final String GAME_IMAGE_EFFECTS_MARKER = "recomp-cap:game-image-effects1";
     static final String WORLD_LOD_MARKER = "recomp-cap:wl-lod";
     static final String FRAME_GENERATION_MARKER = "recomp-cap:framegen1";
     static final String FRAME_GENERATION_AUTO_MARKER = "recomp-cap:framegen-auto1";
@@ -146,6 +147,10 @@ final class Capabilities {
         }
         if (key.equals(SettingsSchema.RENDER_SCALE)) {
             return reads(RuntimeMapping.RENDER_SCALE_TXT) ? null : REASON_NEEDS_463;
+        }
+        if (key.equals(SettingsSchema.IMAGE_SATURATION) || key.equals(SettingsSchema.IMAGE_EXPOSURE)
+                || key.equals(SettingsSchema.IMAGE_CONTRAST) || key.equals(SettingsSchema.IMAGE_BLUR)) {
+            return reads(RuntimeMapping.IMAGE_EFFECTS_TXT) && has(GAME_IMAGE_EFFECTS_MARKER) ? null : REASON_NOT_IN_BUILD;
         }
         if (key.equals(SettingsSchema.FRAME_GENERATION)) {
             // Live only in a build that announces its generator; the dry-run names prove nothing (see the marker's text).
