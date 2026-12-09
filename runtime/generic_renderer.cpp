@@ -90,6 +90,7 @@ extern "C" std::atomic<bool> recomp_v407_swap_delay; // v407 (guest_cooperative_
 #include "generic_renderer.h"
 #include "vulkan_queue_lock.h" // v119
 #include "direct_present.h" // v255
+#include "game_image_effects.h" // in-game image effects: neutral by default; CPU reference/fallback path
 #include "hud_game_state.h" // v1041: guestBase() in every edition (the cutscene pause of frame generation)
 #include "touch_context.h"  // v1041: IS_CUTSCENE_ACTIVE / IS_CUTSCENE_PLAYING bytes
 #include "pace_caps.h"
@@ -10433,6 +10434,25 @@ public:
     std::optional<std::vector<std::uint8_t>> present(std::uint32_t address,unsigned width,unsigned height,const char** why,bool queued=false) {
         struct Account {Perf& p;Clock::time_point t;~Account(){p.presentNs+=nsSince(t);}} account{perf,Clock::now()};
         ++presentCount; // v73: resolves after this belong to the next present interval
+        // In-game effects are opt-in. Poll at the same bounded cadence as other renderer settings;
+        // malformed or missing files always restore the exact neutral configuration.
+        static recomp::gpu::image_effects::Settings imageEffects{};
+        static std::uint64_t imageEffectsPoll=0;
+        if(presentCount==1 || presentCount-imageEffectsPoll>=120) {
+            imageEffectsPoll=presentCount;
+            recomp::gpu::image_effects::Settings next{};
+            std::FILE* effectsFile=std::fopen(RECOMP_APP_PATH("/settings/game-image-effects.txt"),"rb");
+            if(effectsFile) {
+                char effectsText[recomp::gpu::image_effects::TextCap];
+                const std::size_t n=std::fread(effectsText,1,sizeof effectsText,effectsFile);
+                const bool tooLong=std::fgetc(effectsFile)!=EOF;
+                std::fclose(effectsFile);
+                if(!tooLong && recomp::gpu::image_effects::parse(effectsText,n,next)) imageEffects=next;
+                else {imageEffects={};GLOG("RENDER_IMAGE_EFFECTS ignored=invalid-settings");}
+            } else imageEffects={};
+            if(imageEffects.active())GLOG("RENDER_IMAGE_EFFECTS saturation=%d exposure_tenths=%d contrast=%d blur=%d",
+                imageEffects.saturation,imageEffects.exposure,imageEffects.contrast,imageEffects.blur);
+        }
         // v75: resolves whose frames completed (waited below or earlier) reach guest memory on the way out.
         // v215: the synchronous caller (global present()) publishes the completed writebacks after releasing rendererMutex.
         const auto it=resolved.find(physicalAddress(address));
@@ -10468,7 +10488,7 @@ public:
         // v255 (direct_present.h): once the presenter owns the window and knows the scan-out tables, the UNORM present image is
         // drawn to the window on the GPU instead of read back (the CPU mapping and the app's pack, as one pass). Frames that
         // need the readback (census, frame interpolation, the v79 ramp, the sRGB present image) keep it.
-        const bool direct=!gamma && !frameInterp && !census.active && !census.armed && !displayRampActive && width==recomp::gpu::direct::SourceWidth &&
+        const bool direct=!imageEffects.active() && !gamma && !frameInterp && !census.active && !census.armed && !displayRampActive && width==recomp::gpu::direct::SourceWidth &&
             height==recomp::gpu::direct::SourceHeight && recomp::gpu::direct::presenter().gpuReady();
         const bool sampled=!gamma && recomp::gpu::direct::presenter().gpuReady();
         // lane fsr-stage-b: the present image's extent. width x height (v463) unless a scale is applied and the frame is `direct`:
@@ -10767,6 +10787,19 @@ public:
         }
         if(!ready){if(why)*why="readback";return std::nullopt;}
         rgba=std::move(*ready);ready.reset(); // the display is opaque: opaqueRgba set every alpha
+        // Active effects deliberately use the established CPU readback route so both ordinary
+        // and opt-in direct-present frames receive the same transform without changing the GPU
+        // presenter or its audit/fallback contract. Neutral settings leave this path untouched.
+        if(imageEffects.active()) {
+            const std::size_t pixels=std::size_t(width)*height;
+            if(pixels<=rgba.size()/4) {
+                recomp::gpu::image_effects::applyColour(rgba.data(),pixels,imageEffects);
+                if(imageEffects.blur>0) {
+                    static std::vector<std::uint8_t> effectsScratch;
+                    recomp::gpu::image_effects::applyBlur(rgba.data(),width,height,imageEffects.blur,effectsScratch);
+                }
+            }
+        }
         }
         if(frameStatsLeft){--frameStatsLeft;logFrameStats(rgba,width,height);} // v73 (diagnostic)
         ++counters.presents;++perf.frames;++v74.frames;
