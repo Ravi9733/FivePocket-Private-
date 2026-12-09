@@ -1,0 +1,43 @@
+# In-game graphics effects
+
+Status: implementation investigation started on `feature/in-game-graphics-effects`.
+This document is a design gate, not a claim that the effects are implemented.
+
+## User-visible controls
+
+The Graphics page will expose:
+
+- Colorful: saturation control, default 100%.
+- Dark / Bright: one exposure/brightness control, default 0 (neutral), with negative and positive values.
+- Contrast: contrast control, default 100%.
+- Blur: optional blur amount, default 0 (off).
+
+All controls must be persisted by the existing settings store and written to a runtime settings file only when the installed native runtime advertises the corresponding capability. Unsupported runtimes must show the row as unavailable rather than silently accepting a no-op value.
+
+## Rendering path findings
+
+- `runtime/direct_present.frag` is a Vulkan fullscreen presentation shader. It currently performs scanout LUT mapping, scaling/filtering and border handling.
+- `runtime/direct_present.h` documents that this direct-present swapchain path is opt-in through `files/private-trace/diag-direct-present`; it is not safe to treat it as the universal game-frame path.
+- The direct presenter has a CPU fallback and audit/failure behavior. Any effect implementation must preserve exact identity output when all effect values are neutral and must not bypass existing audit/fallback logic.
+- `runtime/direct_present_spirv.h` is a checked-in generated SPIR-V header. Updating only the GLSL source would not update the shipped native shader; the header must be regenerated with the repository's pinned shader compiler and validated.
+- Existing Android settings are schema-driven (`SettingsSchema`, `SettingsPages`, `SettingsStore`, `RuntimeMapping`, `CapabilityScanner`). Adding UI rows without a native consumer is explicitly prohibited.
+
+## Implementation sequence
+
+1. Trace every production game-frame route into `Renderer::present`, including GPU-direct, CPU readback, loading/synchronous frames, gamma-ramp frames and fallback.
+2. Identify the always-used native presentation/composition point. Do not enable the opt-in direct-present path globally merely to obtain a shader hook.
+3. Add a small native effect-settings reader with strict ranges, neutral defaults, atomic/consistent polling and a capability marker emitted by the runtime.
+4. Apply color transforms in the final game-image stage: saturation (Colorful), exposure (Dark/Bright), contrast, then optional blur. Keep letterbox pixels, alpha, HUD policy and existing scaler behavior defined and tested.
+5. Add a separable/two-pass or otherwise bounded-cost blur only if the presentation path has safe intermediate-image lifetime and synchronization. Blur remains off by default.
+6. Add app schema/page/store/runtime mapping and capability reporting only after the native file contract exists.
+7. Add CPU reference tests, shader/SPIR-V validation, Vulkan identity-output audit, effect-range tests, fallback tests and Android build checks.
+8. Do not merge or call the APK ready until CI passes and a real device gameplay test confirms the live frame changes.
+
+## Acceptance checks
+
+- Neutral settings reproduce the existing output within the current renderer's exact/tolerance audit.
+- Each effect changes gameplay pixels, not launcher UI or touch controls.
+- Settings survive app restart and are applied to the selected game only.
+- Unsupported/older runtime builds do not display active controls that cannot work.
+- Blur off has no extra render pass, image allocation or per-frame cost.
+- GPU failure returns to the existing safe presentation path without corrupting frames.
