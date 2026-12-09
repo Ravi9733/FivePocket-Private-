@@ -10440,6 +10440,7 @@ public:
         static std::uint64_t imageEffectsPoll=0;
         if(presentCount==1 || presentCount-imageEffectsPoll>=120) {
             imageEffectsPoll=presentCount;
+            if(presentCount==1)GLOG("RENDER_IMAGE_EFFECTS_CAP %s",recomp::gpu::image_effects::CapabilityMarker);
             recomp::gpu::image_effects::Settings next{};
             std::FILE* effectsFile=std::fopen(RECOMP_APP_PATH("/settings/game-image-effects.txt"),"rb");
             if(effectsFile) {
