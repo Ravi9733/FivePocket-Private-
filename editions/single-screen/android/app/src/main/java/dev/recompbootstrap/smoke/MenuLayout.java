@@ -42,6 +42,9 @@ final class MenuLayout {
     // TREVOR 255,163,87, FREEMODE = YELLOW 240,200,80 for Online), in place of the capture-measured #ACECA9 / #81B7D2 / #F0A75E
     static final int ACCENT = 0xFFABEDAB, ACCENT_FRANKLIN = ACCENT, ACCENT_MICHAEL = 0xFF65B4D4, ACCENT_TREVOR = 0xFFFFA357,
             ACCENT_ONLINE = 0xFFF0C850;
+    /** FivePocket launcher skin: cinematic charcoal with the warm gold accent used by the GTA-inspired landing. */
+    static final int GTA_GOLD = 0xFFFFC928, GTA_BACKDROP_TOP = 0xFF171B22, GTA_BACKDROP_BOTTOM = 0xFF080A0F,
+            GTA_PLATE = 0xE60A0D12;
     static final int TRACK = 0x4DABEDAB, TRACK_ON_SELECT = 0xE6000000, TRACK_OFF = 0x4D858785;
     /** The "changed" strip on a light bar, where the accent itself would not show. */
     static final int MARK_ON_SELECT = 0xFF4E9E4B;
