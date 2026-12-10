@@ -33,7 +33,7 @@ final class LauncherScreen implements Screen, UiKit.Listener {
     private UiKit.SceneView view;
     private int detection;               // only the newest detection's result is shown
     /** Start Story Mode once after the first successful readiness check; setup screens may return here. */
-    private boolean autoStartPending = true;
+    private boolean autoStartPending = false; // Always show the main menu first; setup and Play are user-selected.
     private String controller;           // the gamepad's name when the screen was last shown, or null
     /** The last start this screen made, until its outcome has been looked at. */
     private final LaunchOutcome.Watch lastStart = new LaunchOutcome.Watch();
