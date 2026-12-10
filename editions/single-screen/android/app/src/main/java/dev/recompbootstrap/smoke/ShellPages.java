@@ -52,6 +52,10 @@ final class ShellPages {
     static MenuScenes.Page frame(ShellNav nav, LauncherMenu menu, String controllerName, TimeZone zone) {
         MenuScenes.Page page = new MenuScenes.Page();
         page.title = TITLE;
+        page.subtitle = "LOS SANTOS STYLE  /  GAME HUB";
+        page.accent = MenuLayout.GTA_GOLD;
+        page.backdropTop = MenuLayout.GTA_BACKDROP_TOP;
+        page.backdropBottom = MenuLayout.GTA_BACKDROP_BOTTOM;
         // The build that is handed out says nothing about what kind of build it is.
         if (!menu.selfInstalling()) page.status.add(new MenuScenes.Line(TEXT_PRIVATE_BUILD, MenuScenes.TONE_NORMAL));
         page.status.add(new MenuScenes.Line(codeLine(menu.codeFact(zone)), MenuScenes.TONE_NORMAL));
