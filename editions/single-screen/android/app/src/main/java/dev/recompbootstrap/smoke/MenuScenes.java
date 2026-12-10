@@ -69,6 +69,10 @@ final class MenuScenes {
 
     static final class Page {
         String title = "";
+        /** Small cinematic subtitle under the launcher title; null on other screens. */
+        String subtitle;
+        /** Per-page launcher palette; other screens keep the established colours. */
+        int accent = ACCENT, backdropTop = BACKDROP_TOP, backdropBottom = BACKDROP_BOTTOM;
         /** The header plate with the title, the small lines and the portrait box; false in a compact frame. */
         boolean header = true;
         /** The portrait box at the header's right end (our own head-and-shoulders mark). */
@@ -154,7 +158,7 @@ final class MenuScenes {
             scene.contentKey = "alert";
             return scene;
         }
-        if (page.backdrop) scene.backdrop(BACKDROP_TOP, BACKDROP_BOTTOM);
+        if (page.backdrop) scene.backdrop(page.backdropTop, page.backdropBottom);
         else scene.fill(DIM_OVER_HUD);
         if (page.header && f.header) header(scene, page, measure);
         strip(scene, page, measure, f);
@@ -177,11 +181,24 @@ final class MenuScenes {
      * The title and the small lines carry the soft shadow.
      */
     private static void header(Scene scene, Page page, Scene.Measure measure) {
-        scene.rect(LEFT, PLATE_TOP, BLOCK_W, PLATE_H, PLATE);
+        if (page.subtitle != null) {
+            scene.gradient(LEFT, PLATE_TOP, BLOCK_W, PLATE_H, GTA_PLATE, 0xD0141820, true);
+            scene.rect(LEFT, PLATE_TOP, 8, PLATE_H, page.accent);
+            scene.rect(LEFT, PLATE_TOP + PLATE_H - 5, BLOCK_W, 5, page.accent);
+        } else {
+            scene.rect(LEFT, PLATE_TOP, BLOCK_W, PLATE_H, PLATE);
+        }
         int statusRight = page.portrait ? STATUS_RIGHT : RIGHT - ROW_PAD - 8;
         float titleWidth = statusRight - STATUS_W - TITLE_LEFT;
-        scene.text(Scene.fit(page.title, TITLE_PX, Scene.TITLE, titleWidth, measure), TITLE_LEFT, TITLE_TOP, titleWidth, TITLE_H,
-                TITLE_PX, Scene.TITLE, Scene.LEFT, TEXT, true);
+        if (page.subtitle != null) {
+            scene.text(Scene.fit(page.title, TITLE_PX, Scene.GAME_CASH, titleWidth, measure), TITLE_LEFT, TITLE_TOP + 1,
+                    titleWidth, TITLE_H - 30, TITLE_PX, Scene.GAME_CASH, Scene.LEFT, TEXT, true);
+            scene.text(Scene.fit(page.subtitle, CAPS_PX, Scene.CAPS, titleWidth, measure), TITLE_LEFT, TITLE_TOP + 82,
+                    titleWidth, 30, CAPS_PX, Scene.CAPS, Scene.LEFT, page.accent, true);
+        } else {
+            scene.text(Scene.fit(page.title, TITLE_PX, Scene.TITLE, titleWidth, measure), TITLE_LEFT, TITLE_TOP, titleWidth, TITLE_H,
+                    TITLE_PX, Scene.TITLE, Scene.LEFT, TEXT, true);
+        }
         int count = Math.min(page.status.size(), STATUS_LINES);
         float top = STATUS_TOP + (STATUS_LINES - count) * STATUS_PITCH;
         for (int i = 0; i < count; ++i, top += STATUS_PITCH) {
@@ -207,7 +224,7 @@ final class MenuScenes {
         for (int i = 0; i < count; ++i) {
             int left = f.tabLeft(i, count), width = f.tabWidth(i, count);
             boolean current = i == page.tab;
-            scene.rect(left, stripTop, width, STRIP_H, current ? SELECT : PANEL);
+            scene.rect(left, stripTop, width, STRIP_H, current ? page.accent : PANEL);
             if (current) scene.rect(left, stripTop - TAB_LINE, width, TAB_LINE, page.accent);
             String name = page.tabs[i].toUpperCase(Locale.ROOT);
             scene.text(Scene.fit(name, TAB_PX, Scene.REGULAR, width - 2 * ROW_PAD, measure), left, stripTop, width,
@@ -236,7 +253,7 @@ final class MenuScenes {
             int top = f.slotTop(i);
             boolean lit = i == page.columnSelected && page.columnLit;
             boolean enabled = page.columnEnabled == null || page.columnEnabled[i];
-            scene.rect(LEFT, top, COLUMN_W, ROW_H, lit ? SELECT : PANEL);
+            scene.rect(LEFT, top, COLUMN_W, ROW_H, lit ? page.accent : PANEL);
             int mark = page.columnMarks == null ? MARK_NONE : page.columnMarks[i];
             if (mark != MARK_NONE) scene.rect(LEFT, top, MARK_W, ROW_H, mark == MARK_WARNING ? WARNING : lit ? MARK_ON_SELECT : page.accent);
             scene.text(Scene.fit(page.column[i], ROW_PX, Scene.REGULAR, textWidth, measure), LEFT + ROW_PAD, top, textWidth,
@@ -318,7 +335,7 @@ final class MenuScenes {
             }
             slot += last - first;
             if (visible < count) {
-                scrollRow(scene, left, f.slotTop(slot), width, false, first > 0, last < count);
+                scrollRow(scene, left, f.slotTop(slot), width, false, first > 0, last < count, page.accent);
                 if (page.counter && page.rowFocused >= 0) counter(scene, left, f.slotTop(slot), width, (page.rowFocused + 1) + " / " + count);
                 slot++;
             }
@@ -346,7 +363,7 @@ final class MenuScenes {
         int ink = focused ? (row.enabled ? SELECT_TEXT : SELECT_TEXT_OFF) : row.enabled ? TEXT : TEXT_OFF;
         // The bars stand still; only what is written on them fades in after another page came up.
         scene.layer(Scene.CHROME);
-        if (focused) scene.rect(left, top, width, ROW_H, SELECT);
+        if (focused) scene.rect(left, top, width, ROW_H, accent);
         if (row.marked) scene.rect(left, top, MARK_W, ROW_H, focused ? MARK_ON_SELECT : accent);
         scene.hit(left, top - ROW_GAP / 2f, width, ROW_PITCH, HIT_ROW + index);
         scene.layer(Scene.CONTENT);
@@ -421,9 +438,9 @@ final class MenuScenes {
     }
     static final int COUNTER_W = 160;
 
-    private static void scrollRow(Scene scene, int left, int top, int width, boolean lit, boolean up, boolean down) {
+    private static void scrollRow(Scene scene, int left, int top, int width, boolean lit, boolean up, boolean down, int accent) {
         scene.layer(Scene.CHROME);
-        scene.rect(left, top, width, ROW_H, lit ? SELECT : PANEL);
+        scene.rect(left, top, width, ROW_H, lit ? accent : PANEL);
         int ink = lit ? SELECT_TEXT : TEXT, faint = lit ? 0x33000000 : 0x40F0F0F0;
         int x = left + (width - SCROLL_W) / 2, y = top + (ROW_H - 2 * SCROLL_H - SCROLL_GAP) / 2;
         chevron(scene, x, y, SCROLL_W, SCROLL_H, SCROLL_T, UPWARD, up ? ink : faint);
@@ -540,7 +557,7 @@ final class MenuScenes {
             scene.text(page.text.get(first + i), left + ROW_PAD, top + i * TEXT_LINE, width - 2 * ROW_PAD,
                     TEXT_LINE, ROW_PX, Scene.REGULAR, Scene.LEFT, TEXT);
         }
-        if (more) scrollRow(scene, left, f.slotTop(BODY_SLOTS - 1), width, page.textFocused, first > 0, first + visible < total);
+        if (more) scrollRow(scene, left, f.slotTop(BODY_SLOTS - 1), width, page.textFocused, first > 0, first + visible < total, page.accent);
         scene.hit(left, BODY_TOP, width, BODY_BOTTOM - BODY_TOP, HIT_TEXT);
     }
 
