@@ -121,7 +121,7 @@ final class LandingScenes {
         scene.layer(Scene.CHROME);
         scene.round(x, y, w, h, t(5f), panel);
         scene.rect(x, y, t(2.5f), h, accent);
-        scene.line(0x667FFFFFFF, t(0.7f),
+        scene.line(0x66FFFFFF, t(0.7f),
                 x + pad, y + t(39f), x + w - pad, y + t(39f));
 
         scene.layer(Scene.CONTENT);
