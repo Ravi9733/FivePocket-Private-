@@ -47,15 +47,9 @@ final class LandingScenes {
         boolean game = measure.gameFont();
         int face = game ? Scene.GAME : Scene.REGULAR, cond = game ? Scene.GAME_COND : Scene.REGULAR;
         scene.layer(Scene.CHROME);
-        // the hero band: the disc's art (cropped to fill), else a flat ground
-        // 2026-11-17 (owner: "I want the background to stay the same scale"): the disc's art is the same full-window backdrop as on
-        // every other page (Scene.backdropArt: the painter crops it to the view alone, so its size and place never depend on the page);
-        // the black above and below the hero band masks it, so the band shows the backdrop's own middle, never a rescaled copy.
-        if (measure.hasArt()) {
-            scene.backdropArt();
-            scene.rect(0, 0, MenuLayout.W, HERO_TOP, BLACK);
-            scene.rect(0, HERO_BOTTOM, MenuLayout.W, MenuLayout.H - HERO_BOTTOM, BLACK);
-        } else scene.rect(0, HERO_TOP, MenuLayout.W, HERO_BOTTOM - HERO_TOP, GROUND);
+        // Cinematic Los Santos-inspired poster art is drawn into the scene itself, so the public APK
+        // always has a real illustrated hero backdrop even when no game disc artwork is installed.
+        cinematicPoster(scene);
         // Departure (said so, M6-NOTES): the template's hero is a night scene and its text stands on dark; the 360's loading-screen art is
         // pastel daylight, so a soft dark run under the text keeps it readable (black 62 % at the left edge to 0 at 0.5 W)
         shade(scene, 0, HERO_TOP, MenuLayout.W * 0.5f, HERO_BOTTOM - HERO_TOP, 0.62f, 0f, true);
@@ -142,6 +136,64 @@ final class LandingScenes {
         java.util.List<Scene.Hit> hits = new java.util.ArrayList<Scene.Hit>(scene.hits);
         scene.hits.clear();
         for (Scene.Hit h : hits) scene.hit(h.x, h.y >= HERO_TOP - 0.5f ? h.y + down : h.y, h.w, h.h, h.id);
+    }
+
+    /** A warm open-world city poster: sunset, skyline, palms, freeway and a dark muscle car. All vector scene primitives. */
+    static void cinematicPoster(Scene s) {
+        float y = HERO_TOP, h = HERO_BOTTOM - HERO_TOP;
+        s.gradient(0, y, MenuLayout.W, h, 0xFFEF874D, 0xFF182B3C, false);
+        // sunset glow and distant ocean
+        s.disc(t(825f), t(205f), t(88f), 0xFFFFD18A);
+        s.rect(0, t(275f), MenuLayout.W, t(130f), 0xFFB96C55);
+        s.rect(0, t(335f), MenuLayout.W, t(70f), 0xFF334B57);
+        s.line(0x66FFE1A8, t(2f), t(0f), t(337f), t(1024f), t(337f));
+        // distant hills
+        s.poly(0xFF46505A, t(0f), t(305f), t(115f), t(260f), t(220f), t(295f), t(340f), t(252f),
+                t(470f), t(300f), t(610f), t(248f), t(760f), t(300f), t(1024f), t(245f), t(1024f), t(405f), t(0f), t(405f));
+        // skyline layers
+        s.rect(t(250f), t(245f), t(774f), t(160f), 0xFF273744);
+        float[] bx={300,342,390,435,482,525,572,620,672,718,765,812,860,910,958};
+        float[] bw={30,38,27,45,32,42,35,50,30,44,36,48,30,40,36};
+        float[] bh={72,104,82,126,91,146,100,174,94,138,112,158,86,122,96};
+        for(int i=0;i<bx.length;i++){
+            float xx=t(bx[i]), top=t(405f)-t(bh[i]);
+            s.rect(xx,top,t(bw[i]),t(bh[i]),(i%3==0)?0xFF354653:0xFF293B49);
+            s.rect(xx+t(4f),top+t(8f),t(2f),Math.max(t(8f),t(bh[i])-t(14f)),0x66FFD18A);
+            for(int r=0;r<3;r++) for(int q=0;q<2;q++)
+                s.rect(xx+t(8f+q*11f),top+t(13f+r*17f),t(3f),t(5f),0xAAFFC77D);
+        }
+        // pier, road and freeway ribbons
+        s.rect(0,t(392f),MenuLayout.W,t(13f),0xFF182B36);
+        s.line(0xFFB9A17A,t(5f),t(0f),t(390f),t(1024f),t(390f));
+        s.poly(0xFF111C26,t(0f),t(405f),t(1024f),t(405f),t(1024f),t(430f),t(0f),t(430f));
+        s.line(0xFFDAA45F,t(3f),t(0f),t(420f),t(1024f),t(420f));
+        // palms at the far left and right edges
+        s.line(0xFF342B27,t(9f),t(92f),t(405f),t(111f),t(245f));
+        s.line(0xFF342B27,t(7f),t(111f),t(245f),t(145f),t(178f));
+        for(int i=0;i<6;i++){
+            double a=Math.PI*0.18+i*Math.PI*0.22;
+            s.line(0xFF24352F,t(7f),t(111f),t(248f),t(111f+(float)Math.cos(a)*82f),t(248f-(float)Math.sin(a)*48f));
+        }
+        s.line(0xFF342B27,t(7f),t(970f),t(405f),t(958f),t(286f));
+        for(int i=0;i<5;i++){
+            double a=Math.PI*0.2+i*Math.PI*0.24;
+            s.line(0xFF24352F,t(6f),t(958f),t(288f),t(958f+(float)Math.cos(a)*55f),t(288f-(float)Math.sin(a)*34f));
+        }
+        // muscle car silhouette in the lower-right of the hero, below the information card
+        s.poly(0xFF101820,t(585f),t(368f),t(635f),t(345f),t(704f),t(337f),t(750f),t(306f),
+                t(854f),t(306f),t(905f),t(338f),t(972f),t(351f),t(1005f),t(375f),
+                t(994f),t(399f),t(590f),t(399f));
+        s.poly(0xFF243744,t(718f),t(340f),t(759f),t(314f),t(844f),t(314f),t(885f),t(341f));
+        s.line(0xFFFFD08A,t(3f),t(760f),t(315f),t(843f),t(315f));
+        s.round(t(928f),t(360f),t(48f),t(9f),t(4f),0xFFFF4D42);
+        s.round(t(603f),t(361f),t(28f),t(8f),t(3f),0xFFFFB35F);
+        s.disc(t(680f),t(397f),t(23f),0xFF080C11);
+        s.disc(t(680f),t(397f),t(11f),0xFF89939B);
+        s.disc(t(915f),t(397f),t(23f),0xFF080C11);
+        s.disc(t(915f),t(397f),t(11f),0xFF89939B);
+        // warm road reflections and atmospheric foreground
+        s.line(0x66FFB56C,t(4f),t(660f),t(414f),t(980f),t(414f));
+        s.line(0x55FFFFFF,t(2f),t(80f),t(428f),t(540f),t(428f));
     }
 
     /**
