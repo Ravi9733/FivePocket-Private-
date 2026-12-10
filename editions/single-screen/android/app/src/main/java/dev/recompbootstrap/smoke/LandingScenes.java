@@ -22,7 +22,7 @@ final class LandingScenes {
     static final float BAR_H = t(65.5f), TAB_LEFT = t(52f), TAB_TOP = t(29f), TAB_H = t(19.97f), TAB_PAD = t(12f), TAB_GAP = t(2f);
     static final float HERO_TOP = BAR_H, HERO_BOTTOM = t(404.5f), TEXT_LEFT = t(66f), TEXT_W = t(470f);
     static final float TITLE_BASE = t(150f), PARA_BASE = t(180f), PARA_PITCH = t(17.5f), TAB_BASE = t(44.8f), HINT_BASE = t(532f);
-    static final float TILE_TOP = t(414f), TILE_W = t(250f), TILE_H = t(112f), TILE_PITCH = t(263f), TILE_LEFT = t(66f), FRAME = t(3.5f);
+    static final float TILE_TOP = t(414f), TILE_W = t(190f), TILE_H = t(108f), TILE_PITCH = t(195f), TILE_LEFT = t(66f), FRAME = t(3.5f);
     static final float CAPTION_PAD = t(12f), CAPTION_BASE = TILE_TOP + TILE_H - t(11f) + t(0.5f);
     /** Sizes (template px x 1.875), E-F2: tabs 13.3, title 27.4 (condensed), paragraph and hint 12.8, captions 15.75 (condensed). */
     static final float TAB_PX = t(13.3f), TITLE_PX = t(39f), PARA_PX = t(15f), CAPTION_PX = t(17.5f);
