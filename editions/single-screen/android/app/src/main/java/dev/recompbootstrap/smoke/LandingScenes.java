@@ -61,20 +61,28 @@ final class LandingScenes {
                 Scene.LEFT, WHITE);
         List<String> lines = paragraph(page, measure, face);
         for (int i = 0; i < lines.size(); ++i) at(scene, lines.get(i), TEXT_LEFT, PARA_BASE + i * PARA_PITCH, TEXT_W, PARA_PX, face, game, Scene.LEFT, WHITE);
-        // Large right-hand GAME INFO panel: a real layout change, not only a palette swap.
+        // Right-side status panel uses the launcher's real live facts (data, game code and controller).
+        // No invented achievements, progress percentage or FPS counters.
         float infoX = t(600f), infoY = t(112f), infoW = t(360f), infoH = t(250f);
         scene.round(infoX, infoY, infoW, infoH, t(7f), 0xE60A0D12);
         scene.round(infoX, infoY, t(5f), infoH, t(2f), MenuLayout.GTA_GOLD);
-        at(scene, "GAME INFO", infoX + t(24f), infoY + t(36f), infoW - t(48f), t(18f), cond, game, Scene.LEFT, MenuLayout.GTA_GOLD);
+        at(scene, "QUICK STATUS", infoX + t(24f), infoY + t(36f), infoW - t(48f), t(18f), cond, game, Scene.LEFT, MenuLayout.GTA_GOLD);
         scene.rect(infoX + t(24f), infoY + t(52f), infoW - t(48f), t(1.5f), 0x66FFFFFF);
-        String[] infoLabels = {"GAME DATA", "GAME CODE", "CONTROLLER"};
-        for (int i = 0; i < infoLabels.length; ++i) {
+        int facts = Math.min(3, page.rows.size());
+        for (int i = 0; i < facts; ++i) {
+            MenuScenes.Row fact = page.rows.get(i);
             float yy = infoY + t(91f) + i * t(48f);
-            at(scene, infoLabels[i], infoX + t(24f), yy, t(150f), t(12f), face, game, Scene.LEFT, 0xFFB9BEC7);
-            at(scene, i == 0 ? "LIBRARY STATUS" : i == 1 ? "READY CHECK" : "INPUT STATUS",
-                    infoX + t(174f), yy, infoW - t(198f), t(12f), face, game, Scene.LEFT, WHITE);
+            String label = Scene.fit(fact.label == null ? "STATUS" : fact.label.toUpperCase(Locale.ROOT),
+                    t(11f), face, t(145f), measure);
+            String value = Scene.fit(fact.value == null ? "—" : fact.value.toUpperCase(Locale.ROOT),
+                    t(11f), face, infoW - t(198f), measure);
+            at(scene, label, infoX + t(24f), yy, t(150f), t(12f), face, game, Scene.LEFT, 0xFFB9BEC7);
+            at(scene, value, infoX + t(174f), yy, infoW - t(198f), t(12f), face, game, Scene.LEFT,
+                    fact.enabled ? WHITE : 0xFFFFC86A);
             scene.rect(infoX + t(24f), yy + t(15f), infoW - t(48f), t(1f), 0x33FFFFFF);
         }
+        at(scene, "SELECT A MODE TO CONTINUE", infoX + t(24f), infoY + t(226f), infoW - t(48f),
+                t(10f), face, game, Scene.LEFT, 0xFFB9BEC7);
         // A restrained status rail gives the landing a finished game-hub feel without pretending to measure live FPS.
         scene.rect(t(66f), t(386f), t(894f), t(1.5f), 0x55FFFFFF);
         at(scene, "FIVEPOCKET  /  GAME HUB", t(66f), t(402f), t(420f), t(10f), face, game, Scene.LEFT, 0xFFC7CBD2);
@@ -91,7 +99,10 @@ final class LandingScenes {
             if (i == sel && page.columnLit) scene.round(tx - FRAME, TILE_TOP - FRAME, TILE_W + 2 * FRAME, TILE_H + 2 * FRAME, t(5f), MenuLayout.GTA_GOLD);
             String art = page.columnArt != null ? page.columnArt[i] : null;
             if (art != null && measure.hasPicture(art)) scene.image(art, tx, TILE_TOP, TILE_W, TILE_H);
-            else scene.round(tx, TILE_TOP, TILE_W, TILE_H, t(4f), GROUND);
+            else {
+                scene.round(tx, TILE_TOP, TILE_W, TILE_H, t(4f), GROUND);
+                tileArt(scene, tx, TILE_TOP, TILE_W, TILE_H, page.column[i]);
+            }
             shade(scene, tx, TILE_TOP + TILE_H * 0.5f, TILE_W, TILE_H * 0.5f, 0f, 0.6f, false);   // under the caption (same departure)
             boolean enabled = page.columnEnabled == null || page.columnEnabled[i];
             if (!enabled) scene.rect(tx, TILE_TOP, TILE_W, TILE_H, DIMMED);
@@ -136,6 +147,40 @@ final class LandingScenes {
         java.util.List<Scene.Hit> hits = new java.util.ArrayList<Scene.Hit>(scene.hits);
         scene.hits.clear();
         for (Scene.Hit h : hits) scene.hit(h.x, h.y >= HERO_TOP - 0.5f ? h.y + down : h.y, h.w, h.h, h.id);
+    }
+
+    /** Abstract illustrated mode-card artwork: original vector graphics, never fake screenshots or copied game photos. */
+    static void tileArt(Scene s, float x, float y, float w, float h, String label) {
+        String name = label == null ? "" : label.toUpperCase(Locale.ROOT);
+        int sky = name.contains("ONLINE") ? 0xFF27465B : name.contains("SANDBOX") ? 0xFF4B4730
+                : name.contains("IMPORT") ? 0xFF3B4650 : name.contains("VERIFY") ? 0xFF304A43 : 0xFF5A3A32;
+        int low = name.contains("ONLINE") ? 0xFF101E2B : name.contains("SANDBOX") ? 0xFF1D2928
+                : name.contains("IMPORT") ? 0xFF141B25 : name.contains("VERIFY") ? 0xFF15251F : 0xFF211D24;
+        s.gradient(x, y, w, h, sky, low, false);
+        float horizon = y + h * 0.70f;
+        s.disc(x + w * 0.78f, y + h * 0.25f, h * 0.13f, 0x99FFD27A);
+        s.rect(x, horizon, w, h * 0.30f, 0xAA101820);
+        for (int i = 0; i < 7; i++) {
+            float bx = x + w * (0.04f + i * 0.145f);
+            float bh = h * (0.18f + (i % 3) * 0.11f);
+            s.rect(bx, horizon - bh, w * 0.095f, bh, 0xAA0C151D);
+            s.rect(bx + w * 0.025f, horizon - bh + h * 0.035f, w * 0.012f, bh * 0.68f, 0x88FFD27A);
+        }
+        if (name.contains("STORY") || name.contains("MODE")) {
+            s.poly(0xFF0A1118, x+w*0.18f,y+h*0.76f, x+w*0.31f,y+h*0.57f, x+w*0.61f,y+h*0.57f,
+                    x+w*0.79f,y+h*0.76f, x+w*0.83f,y+h*0.88f, x+w*0.14f,y+h*0.88f);
+            s.disc(x+w*0.32f,y+h*0.86f,h*0.09f,0xFF080C11);
+            s.disc(x+w*0.69f,y+h*0.86f,h*0.09f,0xFF080C11);
+        } else if (name.contains("SANDBOX")) {
+            s.line(0xFFFFC928,h*0.025f,x+w*0.12f,y+h*0.79f,x+w*0.88f,y+h*0.50f);
+            s.line(0x99FFFFFF,h*0.012f,x+w*0.20f,y+h*0.88f,x+w*0.80f,y+h*0.60f);
+        } else if (name.contains("ONLINE")) {
+            for(int i=0;i<4;i++) s.ring(x+w*(0.28f+i*0.14f),y+h*0.48f,h*(0.08f+i*0.035f),h*0.012f,0xAAFFD27A);
+        } else {
+            s.round(x+w*0.36f,y+h*0.34f,w*0.28f,h*0.32f,h*0.025f,0xCC0A1118);
+            s.line(0xFFFFC928,h*0.025f,x+w*0.42f,y+h*0.50f,x+w*0.48f,y+h*0.57f,x+w*0.59f,y+h*0.42f);
+        }
+        s.rect(x, y, w, h*0.045f, 0xAAFFC928);
     }
 
     /** A warm open-world city poster: sunset, skyline, palms, freeway and a dark muscle car. All vector scene primitives. */
