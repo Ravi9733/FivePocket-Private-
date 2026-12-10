@@ -66,6 +66,7 @@ final class LandingScenes {
         if (sel >= 0) at(scene, page.column[sel].toUpperCase(Locale.ROOT), TEXT_LEFT, TITLE_BASE, MenuLayout.W / 2f, TITLE_PX, cond, game,
                 Scene.LEFT, WHITE);
         List<String> lines = paragraph(page, measure, face);
+        drawStatusPanel(scene, page, measure, face, game);
         for (int i = 0; i < lines.size(); ++i) at(scene, lines.get(i), TEXT_LEFT, PARA_BASE + i * PARA_PITCH, TEXT_W, PARA_PX, face, game, Scene.LEFT, WHITE);
         // the tiles
         scene.layer(Scene.CHROME);
@@ -105,6 +106,55 @@ final class LandingScenes {
         scene.panelH = panelH;
         scene.contentKey = "landing/" + page.tab + "/" + sel;
         return scene;
+    }
+
+
+    /** FivePocket live status panel: uses only existing page status data. */
+    static void drawStatusPanel(Scene scene, MenuScenes.Page page,
+                                Scene.Measure measure, int face, boolean game) {
+        final float x = t(670f), y = t(88f), w = t(300f), h = t(225f);
+        final float pad = t(16f);
+        final int panel = 0xD9101418;
+        final int accent = MenuLayout.ACCENT;
+        final int muted = 0xFFB8C0C5;
+
+        scene.layer(Scene.CHROME);
+        scene.round(x, y, w, h, t(5f), panel);
+        scene.rect(x, y, t(2.5f), h, accent);
+        scene.line(0x667FFFFFFF, t(0.7f),
+                x + pad, y + t(39f), x + w - pad, y + t(39f));
+
+        scene.layer(Scene.CONTENT);
+        at(scene, "FIVEPOCKET STATUS", x + pad, y + t(25f),
+                w - 2 * pad, t(12f), face, game, Scene.LEFT, WHITE);
+
+        float baseline = y + t(60f);
+        int shown = 0;
+        for (MenuScenes.Line part : page.info) {
+            if (part.text == null || part.text.isEmpty() || shown >= 4) continue;
+
+            int color = part.tone == MenuScenes.TONE_ERROR
+                    ? MenuLayout.ERROR
+                    : part.tone == MenuScenes.TONE_WARNING
+                    ? MenuLayout.WARNING : muted;
+
+            List<String> wrapped = Scene.wrap(
+                    part.text, t(11.5f), face, w - 2 * pad, measure);
+
+            for (String line : wrapped) {
+                if (shown >= 4) break;
+                at(scene, line, x + pad, baseline, w - 2 * pad,
+                        t(11.5f), face, game, Scene.LEFT, color);
+                baseline += t(25f);
+                shown++;
+            }
+            baseline += t(5f);
+        }
+
+        if (shown == 0) {
+            at(scene, "Waiting for game status", x + pad, baseline,
+                    w - 2 * pad, t(11.5f), face, game, Scene.LEFT, muted);
+        }
     }
 
     /** Below the bar everything moves down by `down`, and the hero band (the art and its shade, from HERO_TOP) grows by it. */
