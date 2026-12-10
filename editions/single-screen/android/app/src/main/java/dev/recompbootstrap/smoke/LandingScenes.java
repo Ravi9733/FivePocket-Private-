@@ -27,7 +27,7 @@ final class LandingScenes {
     /** Sizes (template px x 1.875), E-F2: tabs 13.3, title 27.4 (condensed), paragraph and hint 12.8, captions 15.75 (condensed). */
     static final float TAB_PX = t(13.3f), TITLE_PX = t(39f), PARA_PX = t(15f), CAPTION_PX = t(17.5f);
     static final int PARA_LINES = 9, MAX_TILES = 5, MAX_TILES_LOCKED = 6;
-    static final int BLACK = 0xFF000000, WHITE = 0xFFF0F0F0, GROUND = 0xFF2B2F2C, DIMMED = 0x8C000000;
+    static final int BLACK = 0xFF080A0F, WHITE = 0xFFF3F4F6, GROUND = 0xFF171B22, DIMMED = 0x99000000;
 
     static Scene build(MenuScenes.Page page, Scene.Measure measure) {
         return build(page, measure, MenuLayout.H, false);
@@ -69,8 +69,8 @@ final class LandingScenes {
         for (int i = 0; i < lines.size(); ++i) at(scene, lines.get(i), TEXT_LEFT, PARA_BASE + i * PARA_PITCH, TEXT_W, PARA_PX, face, game, Scene.LEFT, WHITE);
         // Large right-hand GAME INFO panel: a real layout change, not only a palette swap.
         float infoX = t(600f), infoY = t(112f), infoW = t(360f), infoH = t(250f);
-        scene.rect(infoX, infoY, infoW, infoH, 0xD90A0D12);
-        scene.rect(infoX, infoY, t(5f), infoH, MenuLayout.GTA_GOLD);
+        scene.round(infoX, infoY, infoW, infoH, t(7f), 0xE60A0D12);
+        scene.round(infoX, infoY, t(5f), infoH, t(2f), MenuLayout.GTA_GOLD);
         at(scene, "GAME INFO", infoX + t(24f), infoY + t(36f), infoW - t(48f), t(18f), cond, game, Scene.LEFT, MenuLayout.GTA_GOLD);
         scene.rect(infoX + t(24f), infoY + t(52f), infoW - t(48f), t(1.5f), 0x66FFFFFF);
         String[] infoLabels = {"GAME DATA", "GAME CODE", "CONTROLLER"};
@@ -94,10 +94,10 @@ final class LandingScenes {
         final float CAPTION_BASE = TILE_TOP + TILE_H - t(11f) + t(0.5f);
         for (int i = 0; i < count; ++i) {
             float tx = TILE_LEFT + i * TILE_PITCH;
-            if (i == sel && page.columnLit) scene.rect(tx - FRAME, TILE_TOP - FRAME, TILE_W + 2 * FRAME, TILE_H + 2 * FRAME, WHITE);
+            if (i == sel && page.columnLit) scene.round(tx - FRAME, TILE_TOP - FRAME, TILE_W + 2 * FRAME, TILE_H + 2 * FRAME, t(5f), MenuLayout.GTA_GOLD);
             String art = page.columnArt != null ? page.columnArt[i] : null;
             if (art != null && measure.hasPicture(art)) scene.image(art, tx, TILE_TOP, TILE_W, TILE_H);
-            else scene.rect(tx, TILE_TOP, TILE_W, TILE_H, GROUND);
+            else scene.round(tx, TILE_TOP, TILE_W, TILE_H, t(4f), GROUND);
             shade(scene, tx, TILE_TOP + TILE_H * 0.5f, TILE_W, TILE_H * 0.5f, 0f, 0.6f, false);   // under the caption (same departure)
             boolean enabled = page.columnEnabled == null || page.columnEnabled[i];
             if (!enabled) scene.rect(tx, TILE_TOP, TILE_W, TILE_H, DIMMED);
