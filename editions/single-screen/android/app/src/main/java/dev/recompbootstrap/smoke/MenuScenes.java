@@ -72,7 +72,7 @@ final class MenuScenes {
         /** Small cinematic subtitle under the launcher title; null on other screens. */
         String subtitle;
         /** Per-page launcher palette; other screens keep the established colours. */
-        int accent = ACCENT, backdropTop = BACKDROP_TOP, backdropBottom = BACKDROP_BOTTOM;
+        int backdropTop = BACKDROP_TOP, backdropBottom = BACKDROP_BOTTOM;
         /** The header plate with the title, the small lines and the portrait box; false in a compact frame. */
         boolean header = true;
         /** The portrait box at the header's right end (our own head-and-shoulders mark). */
