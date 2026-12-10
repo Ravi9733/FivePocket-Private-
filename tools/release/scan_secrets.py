@@ -130,11 +130,18 @@ def main(argv=None) -> int:
         path = root / rel
         if path.is_symlink() or not path.is_file():
             continue
-        if path.suffix.lower() in banned:
-            findings.append(f'FILETYPE {rel}: a file type that is never published')
-            continue
         data = path.read_bytes()
-        if args.download and path.suffix.lower() == '.dylib':
+        suffix = path.suffix.lower()
+        # The public Android app carries one pinned Mesa/Turnip driver. Allow only its
+        # exact bytes at its exact source path; every other .so remains forbidden.
+        if suffix in banned:
+            listed = filetype_allow.get(hashlib.sha256(data).hexdigest()) if suffix == '.so' else None
+            listed_path = str(rel).replace(os.sep, '/')
+            if not listed or listed_path != listed[0].lstrip('/'):
+                findings.append(f'FILETYPE {rel}: a file type that is never published')
+                continue
+            allowed.append(f'ALLOWED {rel}: listed native library, {listed[1]}')
+        if args.download and suffix == '.dylib':
             listed = filetype_allow.get(hashlib.sha256(data).hexdigest())
             if not listed or not ('/' + str(rel).replace(os.sep, '/')).endswith('/' + listed[0].lstrip('/')):
                 findings.append(f'FILETYPE {rel}: a .dylib whose exact bytes are not listed in the file-type allowance')
