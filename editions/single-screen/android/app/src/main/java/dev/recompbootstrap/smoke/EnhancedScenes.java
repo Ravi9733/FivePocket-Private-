@@ -91,12 +91,12 @@ final class EnhancedScenes {
     }
 
     // ---------------------------------------------------------------------------------------------- colours
-    static final int ACCENT = 0xFF2D6EB9, HEADER = 0xFFF0F0F0, HEADER_TEXT = 0xFF000000;
+    static final int ACCENT = 0xFFFFC928, HEADER = 0xFF10141B, HEADER_TEXT = 0xFFFFD45A;
     /** HUD_COLOUR_INGAME_BG: black at 186 / 255 (the measured 0.27 transmission). */
-    static final int PANEL = 0xBA000000;
-    static final int TEXT = 0xFFF0F0F0, TEXT_OFF = 0xFF5D5D5D, SELECT = 0xFFF0F0F0, SELECT_TEXT = 0xFF000000, SELECT_TEXT_OFF = 0x73000000;
-    static final int SLIDER_FILL = 0xFF2D6EB9, SLIDER_TRACK = 0xFF22344B, STATUS_FILL = 0xFF72CC72, STATUS_TRACK = 0xFF4E584B;
-    static final int CHIP = 0xB8000000, KEY_BOX = 0xFFF4F4F4, KEY_TEXT = 0xFF000000, FAINT = 0x40F0F0F0, FAINT_ON_SELECT = 0x33000000;
+    static final int PANEL = 0xE00A0D12;
+    static final int TEXT = 0xFFF3F4F6, TEXT_OFF = 0xFF777F8B, SELECT = 0xFFFFC928, SELECT_TEXT = 0xFF11151B, SELECT_TEXT_OFF = 0xFF5B4B20;
+    static final int SLIDER_FILL = 0xFFFFC928, SLIDER_TRACK = 0xFF343A43, STATUS_FILL = 0xFFFFC928, STATUS_TRACK = 0xFF343A43;
+    static final int CHIP = 0xE60A0D12, KEY_BOX = 0xFFFFC928, KEY_TEXT = 0xFF11151B, FAINT = 0x66F3F4F6, FAINT_ON_SELECT = 0x665B4B20;
     static final String RESTART_NOTE = "This setting applies the next time the game starts.";
     /** The fallback while the revamp is checked: this file under the app's files folder keeps the console frame on every tab. */
     static final String CLASSIC_SWITCH = "settings/menu-classic";
@@ -246,7 +246,7 @@ final class EnhancedScenes {
     // landing's bar (LandingScenes: same geometry and faces), above the frame: the bar ends at TABBAR_H, the frame's accent starts lower.
     static final float TABBAR_H = t(65.5f), TABBAR_LEFT = t(52f), TABBAR_TOP = t(29f), TABBAR_TAB_H = t(19.97f), TABBAR_PAD = t(12f),
             TABBAR_GAP = t(2f), TABBAR_BASE = t(44.8f), TABBAR_PX = t(13.3f);
-    static final int TABBAR_GROUND = 0xFF000000, TABBAR_LIT = 0xFFF0F0F0;
+    static final int TABBAR_GROUND = 0xFF080A0F, TABBAR_LIT = 0xFFFFC928;
 
     static void tabBar(Scene scene, MenuScenes.Page page, Scene.Measure measure) {
         boolean game = measure.gameFont();
@@ -258,7 +258,7 @@ final class EnhancedScenes {
             String name = page.tabs[i].toUpperCase(Locale.ROOT);
             float w = measure.width(name, TABBAR_PX, face) + 2 * TABBAR_PAD;
             boolean active = i == page.tab;
-            if (active) scene.rect(x, TABBAR_TOP, w, TABBAR_TAB_H, TABBAR_LIT);
+            if (active) scene.round(x, TABBAR_TOP, w, TABBAR_TAB_H, t(3f), TABBAR_LIT);
             scene.textExact(name, x, TABBAR_BASE - half * TABBAR_PX - h / 2f, w, h, TABBAR_PX, face, Scene.CENTER, active ? TABBAR_GROUND : TABBAR_LIT);
             scene.hit(x, 0, w, TABBAR_H, MenuLayout.HIT_TAB + i);
             x += w + TABBAR_GAP;
@@ -267,8 +267,8 @@ final class EnhancedScenes {
 
     private static void header(Scene scene, MenuScenes.Page page, Scene.Measure measure) {
         scene.layer(Scene.CHROME);
-        scene.rect(FRAME_LEFT, ACCENT_TOP, FRAME_W, ACCENT_H, ACCENT);
-        scene.rect(FRAME_LEFT, HEADER_TOP, FRAME_W, HEADER_H, HEADER);
+        scene.round(FRAME_LEFT, ACCENT_TOP, FRAME_W, ACCENT_H, t(2f), ACCENT);
+        scene.round(FRAME_LEFT, HEADER_TOP, FRAME_W, HEADER_H, t(3f), HEADER);
         Type ty = type(measure);
         float size = ty == GAME ? ty.row : HEADER_PX;
         String title = Scene.fit(title(page), size, ty.header, FRAME_W - 2 * LABEL_PAD, measure);
@@ -290,7 +290,8 @@ final class EnhancedScenes {
             boolean lit = i == page.columnSelected && page.columnLit;
             boolean enabled = page.columnEnabled == null || page.columnEnabled[i];
             scene.layer(Scene.CHROME);
-            scene.rect(FRAME_LEFT, top, COLUMN_W, BAR, lit ? SELECT : PANEL);
+            if (lit) { scene.round(FRAME_LEFT, top, COLUMN_W, BAR, t(3f), SELECT); scene.rect(FRAME_LEFT, top, t(3f), BAR, ACCENT); }
+            else scene.round(FRAME_LEFT, top, COLUMN_W, BAR, t(3f), PANEL);
             scene.hit(FRAME_LEFT, top - GAP / 2f, COLUMN_W, PITCH, MenuLayout.HIT_COLUMN + i);
             scene.layer(Scene.CONTENT);
             scene.textExact(Scene.fit(page.column[i], ty.row, ty.face, textWidth, measure), FRAME_LEFT + COLUMN_PAD, top + ty.columnShift, textWidth,
@@ -337,7 +338,7 @@ final class EnhancedScenes {
         if (slot > 0) {
             float height = slotsHeight(slot), top = BODY_TOP + (height - info.size() * STATUS_LINE) / 2f;
             scene.layer(Scene.CHROME);
-            scene.rect(left, BODY_TOP, width, height, PANEL);
+            scene.round(left, BODY_TOP, width, height, t(4f), PANEL);
             if (page.infoBar >= 0f) {
                 float barLeft = left + width - STATUS_BAR_PAD - SLIDER_W, barTop = BODY_TOP + (height - SLIDER_H) / 2f;
                 scene.rect(barLeft, barTop, SLIDER_W, SLIDER_H, STATUS_TRACK);
@@ -382,7 +383,7 @@ final class EnhancedScenes {
         int ink = focused ? (row.enabled ? SELECT_TEXT : SELECT_TEXT_OFF) : row.enabled ? TEXT : TEXT_OFF;
         Type ty = type(measure);
         scene.layer(Scene.CHROME);
-        if (focused) scene.rect(left, top, width, BAR, SELECT);
+        if (focused) { scene.round(left, top, width, BAR, t(3f), SELECT); scene.rect(left, top, t(3f), BAR, ACCENT); }
         scene.hit(left, top - GAP / 2f, width, PITCH, MenuLayout.HIT_ROW + index);
         scene.layer(Scene.CONTENT);
         float labelLeft = left + LABEL_PAD, right = left + width - VALUE_PAD, labelRight = right;
@@ -543,7 +544,7 @@ final class EnhancedScenes {
         Type ty = type(measure);
         float top = slotTop(slot);
         scene.layer(Scene.CHROME);
-        scene.rect(left, top, width, descHeight(lines.size()), PANEL);
+        scene.round(left, top, width, descHeight(lines.size()), t(4f), PANEL);
         scene.layer(Scene.CONTENT);
         for (int i = 0; i < lines.size(); ++i) {
             scene.textExact(lines.get(i), left + LABEL_PAD, top + (BAR - DESC_LINE) / 2f + i * DESC_LINE + ty.rowShift, width - LABEL_PAD - VALUE_PAD,
