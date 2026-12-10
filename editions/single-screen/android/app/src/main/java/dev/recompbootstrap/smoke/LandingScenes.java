@@ -20,12 +20,12 @@ final class LandingScenes {
     }
 
     static final float BAR_H = t(65.5f), TAB_LEFT = t(52f), TAB_TOP = t(29f), TAB_H = t(19.97f), TAB_PAD = t(12f), TAB_GAP = t(2f);
-    static final float HERO_TOP = BAR_H, HERO_BOTTOM = t(404.5f), TEXT_LEFT = t(51f), TEXT_W = t(323f);
-    static final float TITLE_BASE = t(154f), PARA_BASE = t(174.8f), PARA_PITCH = t(16.4f), TAB_BASE = t(44.8f), HINT_BASE = t(544f);
-    static final float TILE_TOP = t(416f), TILE_W = t(176f), TILE_H = t(99f), TILE_PITCH = t(186.5f), TILE_LEFT = t(51f), FRAME = t(3f);
+    static final float HERO_TOP = BAR_H, HERO_BOTTOM = t(404.5f), TEXT_LEFT = t(66f), TEXT_W = t(470f);
+    static final float TITLE_BASE = t(150f), PARA_BASE = t(180f), PARA_PITCH = t(17.5f), TAB_BASE = t(44.8f), HINT_BASE = t(532f);
+    static final float TILE_TOP = t(414f), TILE_W = t(250f), TILE_H = t(112f), TILE_PITCH = t(263f), TILE_LEFT = t(66f), FRAME = t(3.5f);
     static final float CAPTION_PAD = t(12f), CAPTION_BASE = TILE_TOP + TILE_H - t(11f) + t(0.5f);
     /** Sizes (template px x 1.875), E-F2: tabs 13.3, title 27.4 (condensed), paragraph and hint 12.8, captions 15.75 (condensed). */
-    static final float TAB_PX = t(13.3f), TITLE_PX = t(27.4f), PARA_PX = t(12.8f), CAPTION_PX = t(15.75f);
+    static final float TAB_PX = t(13.3f), TITLE_PX = t(39f), PARA_PX = t(15f), CAPTION_PX = t(17.5f);
     static final int PARA_LINES = 9, MAX_TILES = 5, MAX_TILES_LOCKED = 6;
     static final int BLACK = 0xFF000000, WHITE = 0xFFF0F0F0, GROUND = 0xFF2B2F2C, DIMMED = 0x8C000000;
 
@@ -67,6 +67,23 @@ final class LandingScenes {
                 Scene.LEFT, WHITE);
         List<String> lines = paragraph(page, measure, face);
         for (int i = 0; i < lines.size(); ++i) at(scene, lines.get(i), TEXT_LEFT, PARA_BASE + i * PARA_PITCH, TEXT_W, PARA_PX, face, game, Scene.LEFT, WHITE);
+        // Large right-hand GAME INFO panel: a real layout change, not only a palette swap.
+        float infoX = t(600f), infoY = t(112f), infoW = t(360f), infoH = t(250f);
+        scene.rect(infoX, infoY, infoW, infoH, 0xD90A0D12);
+        scene.rect(infoX, infoY, t(5f), infoH, MenuLayout.GTA_GOLD);
+        at(scene, "GAME INFO", infoX + t(24f), infoY + t(36f), infoW - t(48f), t(18f), cond, game, Scene.LEFT, MenuLayout.GTA_GOLD);
+        scene.rect(infoX + t(24f), infoY + t(52f), infoW - t(48f), t(1.5f), 0x66FFFFFF);
+        String[] infoLabels = {"GAME DATA", "GAME CODE", "CONTROLLER"};
+        for (int i = 0; i < infoLabels.length; ++i) {
+            float yy = infoY + t(91f) + i * t(48f);
+            at(scene, infoLabels[i], infoX + t(24f), yy, t(150f), t(12f), face, game, Scene.LEFT, 0xFFB9BEC7);
+            at(scene, i == 0 ? "LIBRARY STATUS" : i == 1 ? "READY CHECK" : "INPUT STATUS",
+                    infoX + t(174f), yy, infoW - t(198f), t(12f), face, game, Scene.LEFT, WHITE);
+            scene.rect(infoX + t(24f), yy + t(15f), infoW - t(48f), t(1f), 0x33FFFFFF);
+        }
+        // A restrained status rail gives the landing a finished game-hub feel without pretending to measure live FPS.
+        scene.rect(t(66f), t(386f), t(894f), t(1.5f), 0x55FFFFFF);
+        at(scene, "FIVEPOCKET  /  GAME HUB", t(66f), t(402f), t(420f), t(10f), face, game, Scene.LEFT, 0xFFC7CBD2);
         // the tiles
         scene.layer(Scene.CHROME);
         int count = page.column == null ? 0 : Math.min(page.column.length, MAX_TILES_LOCKED);
