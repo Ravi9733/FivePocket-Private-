@@ -130,10 +130,17 @@ def main(argv=None) -> int:
         path = root / rel
         if path.is_symlink() or not path.is_file():
             continue
-        if path.suffix.lower() in banned:
+        data = path.read_bytes()
+        # This exact, checksum-pinned Turnip driver is a source input for the optional Android build,
+        # not a release artifact. The Android Gradle prePublicBuild task independently pins the same
+        # bytes and the three accompanying licence files before packaging it. Any other .so remains banned.
+        approved_turnip_source = (
+            Path(rel).as_posix() == 'editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so'
+            and hashlib.sha256(data).hexdigest() == 'c8cc73a2ab7258571efe90fc347e3c1928ad87141d00dd33175e1aef43795308'
+        )
+        if path.suffix.lower() in banned and not (path.suffix.lower() == '.so' and approved_turnip_source):
             findings.append(f'FILETYPE {rel}: a file type that is never published')
             continue
-        data = path.read_bytes()
         if args.download and path.suffix.lower() == '.dylib':
             listed = filetype_allow.get(hashlib.sha256(data).hexdigest())
             if not listed or not ('/' + str(rel).replace(os.sep, '/')).endswith('/' + listed[0].lstrip('/')):
