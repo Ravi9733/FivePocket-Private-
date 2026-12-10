@@ -18,8 +18,8 @@ import java.util.List;
  *
  * Navigation (the game's): two levels, the column and the pane. Column: UP / DOWN choose the section, RIGHT or A enter its pane, B
  * closes. Pane: UP / DOWN choose the row, LEFT / RIGHT step a value, A acts, B back to the column. L1 / R1 change the tab from anywhere,
- * START closes. Touch: a tab, a section or a row is tapped directly; a value row takes two taps (the first highlights it, then the
- * highlighted row's left half steps back and its right half forward), an action row (the trainer's) acts on one; the prompts are
+ * START closes. Touch: a tab, a section or a row is tapped directly; a value row changes on its first tap (the left half
+ * steps back and the right half forward), an action row (the trainer's) acts on one; the prompts are
  * buttons; a drag on the pane moves through the rows; a swipe left closes.
  *
  * A setting that applies at the next start (restart) shows the ALERT once when the tab is left or the menu closes after it changed; a
