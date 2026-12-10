@@ -38,20 +38,20 @@ final class SideMenuRows implements SideMenu.Rows {
     static final String[] TOGGLE_LABELS={"Invincible","Never Wanted","Infinite Ammo","Super Jump","Fast Run","Fast Swim","Freeze Time"};
 
     static final List<String> LIVE=Arrays.asList(SettingsSchema.SCALER,SettingsSchema.FSR_SHARPNESS,SettingsSchema.SCREEN_FILL,
-            SettingsSchema.FRAME_CAP,SettingsSchema.FRAME_GENERATION,SettingsSchema.TOUCH_CONTROLS,
+            SettingsSchema.IMAGE_SATURATION,SettingsSchema.IMAGE_EXPOSURE,SettingsSchema.IMAGE_CONTRAST,SettingsSchema.IMAGE_BLUR,SettingsSchema.FRAME_CAP,SettingsSchema.FRAME_GENERATION,SettingsSchema.TOUCH_CONTROLS,
             SettingsSchema.TOUCH_KEEP,SettingsSchema.TOUCH_SIZE,SettingsSchema.TOUCH_OPACITY,SettingsSchema.TOUCH_LAYOUT,
             SettingsSchema.HAPTICS, // (Update 1 haptics: the game window applies it at once, SideMenuApply.Effects.hapticsChanged)
             SettingsSchema.MY_MUSIC,SettingsSchema.MY_MUSIC_VOLUME,SettingsSchema.MY_MUSIC_ORDER); // (Update 1 P6: applied by the app at once)
     /** The Settings tab's sections (menu-redesign: the launcher's categories), each with its settings in the launcher's order. */
     static final List<String> SET_DISPLAY=Arrays.asList(SettingsSchema.SCALER,SettingsSchema.FSR_SHARPNESS,SettingsSchema.RENDER_SCALE,
-                    SettingsSchema.SCREEN_FILL),
+                    SettingsSchema.SCREEN_FILL,SettingsSchema.IMAGE_SATURATION,SettingsSchema.IMAGE_EXPOSURE,SettingsSchema.IMAGE_CONTRAST,SettingsSchema.IMAGE_BLUR),
             SET_FRAME_RATE=Arrays.asList(SettingsSchema.FRAME_CAP,SettingsSchema.FRAME_GENERATION),
             SET_WORLD=Arrays.asList(SettingsSchema.WORLD_TRAFFIC,SettingsSchema.WORLD_PEDESTRIANS,SettingsSchema.WORLD_PARKED_CARS,
                     SettingsSchema.WORLD_SCENARIO_PEDESTRIANS,SettingsSchema.WORLD_DRAW_DISTANCE),
             SET_CONTROLS=Arrays.asList(SettingsSchema.INPUT_UNBUFFERED,SettingsSchema.HAPTICS);
     /** Every setting of the Settings tab (the tests check each is in one section). */
     static final List<String> SETTINGS=Arrays.asList(SettingsSchema.SCALER,SettingsSchema.FSR_SHARPNESS,SettingsSchema.RENDER_SCALE,
-            SettingsSchema.SCREEN_FILL,SettingsSchema.FRAME_CAP,SettingsSchema.FRAME_GENERATION,
+            SettingsSchema.SCREEN_FILL,SettingsSchema.IMAGE_SATURATION,SettingsSchema.IMAGE_EXPOSURE,SettingsSchema.IMAGE_CONTRAST,SettingsSchema.IMAGE_BLUR,SettingsSchema.FRAME_CAP,SettingsSchema.FRAME_GENERATION,
             SettingsSchema.WORLD_TRAFFIC,SettingsSchema.WORLD_PEDESTRIANS,SettingsSchema.WORLD_PARKED_CARS,
             SettingsSchema.WORLD_SCENARIO_PEDESTRIANS,SettingsSchema.WORLD_DRAW_DISTANCE,SettingsSchema.INPUT_UNBUFFERED,SettingsSchema.HAPTICS);
     static final List<String> TOUCH=Arrays.asList(SettingsSchema.TOUCH_CONTROLS,SettingsSchema.TOUCH_LAYOUT,SettingsSchema.TOUCH_SIZE,

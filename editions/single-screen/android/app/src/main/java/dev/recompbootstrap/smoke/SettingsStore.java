@@ -235,6 +235,43 @@ final class SettingsStore {
         }
     }
 
+    /**
+     * In-game exception: update only the live-polled image-effects file.
+     * Does not write settings.json or any other runtime file.
+     */
+    SaveResult saveImageEffectsLive(Settings settings, Capabilities capabilities) {
+        ArrayList<String> written = new ArrayList<String>(), removed = new ArrayList<String>();
+        synchronized (ModsLibrary.WORDS_LOCK) {
+            synchronized (SAVING) {
+                try {
+                    if (settings == null || capabilities == null)
+                        throw new IllegalArgumentException("settings and capabilities are required");
+                    if (!capabilities.reads(RuntimeMapping.IMAGE_EFFECTS_TXT)
+                            || !capabilities.has(Capabilities.GAME_IMAGE_EFFECTS_MARKER))
+                        throw new IOException("Image effects are not supported by this game runtime");
+                    if (!filesDir.isDirectory())
+                        throw new IOException("The app's files folder does not exist");
+                    if (!new File(filesDir, "private-trace").isDirectory())
+                        throw new IOException(ERROR_NO_GAME);
+                    if (!new File(filesDir, "settings").isDirectory())
+                        throw new IOException("The settings folder does not exist");
+
+                    Map<String, byte[]> plan = RuntimeMapping.plan(settings, capabilities, view());
+                    if (!plan.containsKey(RuntimeMapping.IMAGE_EFFECTS_TXT))
+                        throw new IOException("The image-effects file is not in the runtime plan");
+
+                    bring(RuntimeMapping.IMAGE_EFFECTS_TXT,
+                            plan.get(RuntimeMapping.IMAGE_EFFECTS_TXT), written, removed);
+                    return new SaveResult(true, false, written, removed, null);
+                } catch (IOException | RuntimeException failed) {
+                    String reason = failed.getMessage() == null
+                            ? failed.getClass().getSimpleName() : failed.getMessage();
+                    return new SaveResult(false, false, written, removed, reason);
+                }
+            }
+        }
+    }
+
     private SaveResult saveNow(Settings settings, Capabilities capabilities) {
         ArrayList<String> written = new ArrayList<String>(), removed = new ArrayList<String>();
         try {

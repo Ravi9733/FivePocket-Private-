@@ -395,6 +395,11 @@ public final class PrivateTraceActivity extends Activity {
                 Log.i("RecompQolTouch","SIDE_MENU save ok="+r.ok+" written="+r.written+" removed="+r.removed+(r.error!=null?" error="+r.error:""));
                 return r.ok;
             }
+            public boolean saveImageEffects(Settings s){
+                final SettingsStore.SaveResult r=store.saveImageEffectsLive(s,rows.capabilities);
+                Log.i("RecompQolTouch","SIDE_MENU image-effects save ok="+r.ok+" written="+r.written+" removed="+r.removed+(r.error!=null?" error="+r.error:""));
+                return r.ok;
+            }
             public void touchSettingsChanged(Settings s){QolTouch.reloadSettings(files);}
             public void touchShown(boolean shown){QolTouch.shown(shown);}
             public void screenFill(boolean fill){fillNow=fill;applyScreen(surface,content.getWidth(),content.getHeight());}

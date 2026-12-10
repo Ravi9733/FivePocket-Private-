@@ -727,6 +727,53 @@ public final class SettingsStoreTest {
             }
         });
 
+
+        test("live image-effects save writes only its effects file and preserves settings and game files", new SettingsCoreTestKit.Case() {
+            @Override public void run() throws IOException {
+                File files = phone();
+                put(files, JSON, "{\"version\":1,\"frameCap\":\"60\"}\n");
+                Map<String, String> before = snapshot(files);
+
+                Capabilities supported = caps(
+                        RuntimeMapping.name(RuntimeMapping.IMAGE_EFFECTS_TXT),
+                        Capabilities.GAME_IMAGE_EFFECTS_MARKER);
+                Settings changed = defaults()
+                        .with(SettingsSchema.IMAGE_SATURATION, 130)
+                        .with(SettingsSchema.IMAGE_EXPOSURE, 1)
+                        .with(SettingsSchema.IMAGE_CONTRAST, 120)
+                        .with(SettingsSchema.IMAGE_BLUR, 2);
+
+                same(0, defaults().get(SettingsSchema.IMAGE_BLUR), "blur defaults to Off");
+
+                SettingsStore.SaveResult result = store(files).saveImageEffectsLive(changed, supported);
+                check(result.ok, "live effects save failed: " + result.error);
+                same(Arrays.asList(RuntimeMapping.IMAGE_EFFECTS_TXT), result.written, "only effects file written");
+                same(new ArrayList<String>(), result.removed, "nothing removed");
+                same("saturation=130\nexposure=10\ncontrast=120\nblur=2",
+                        text(files, RuntimeMapping.IMAGE_EFFECTS_TXT).trim(), "effects file contents");
+                same(Arrays.asList("added " + RuntimeMapping.IMAGE_EFFECTS_TXT),
+                        differences(before, snapshot(files)), "only the effects file changed");
+            }
+        });
+
+        test("live image-effects save rejects a runtime without the marker and changes nothing", new SettingsCoreTestKit.Case() {
+            @Override public void run() throws IOException {
+                File files = phone();
+                put(files, JSON, "{\"version\":1,\"frameCap\":\"60\"}\n");
+                Map<String, String> before = snapshot(files);
+
+                Settings changed = defaults().with(SettingsSchema.IMAGE_SATURATION, 150);
+                SettingsStore.SaveResult result = store(files).saveImageEffectsLive(changed, v458());
+
+                check(!result.ok, "unsupported runtime must reject live effects");
+                check(result.error != null && result.error.contains("not supported"),
+                        "clear unsupported-runtime error: " + result.error);
+                same(new ArrayList<String>(), result.written, "nothing written");
+                same(new ArrayList<String>(), result.removed, "nothing removed");
+                same(new ArrayList<String>(), differences(before, snapshot(files)), "no files changed");
+            }
+        });
+
         SettingsCoreTestKit.end();
     }
 }

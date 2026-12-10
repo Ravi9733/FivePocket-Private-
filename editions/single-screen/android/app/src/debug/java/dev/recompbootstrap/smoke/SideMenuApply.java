@@ -9,7 +9,8 @@ package dev.recompbootstrap.smoke;
 final class SideMenuApply {
     /** What the game activity does for the menu. */
     interface Effects {
-        boolean save(Settings settings);               // SettingsStore.save (true: written); the rows show the saved state
+        boolean save(Settings settings);
+        default boolean saveImageEffects(Settings settings) { return save(settings); }               // SettingsStore.save (true: written); the rows show the saved state
         void touchSettingsChanged(Settings settings);  // QolTouch: the pad's words again (mode, size, opacity, layout, hide)
         void touchShown(boolean shown);                // the HIDE eye's state
         void screenFill(boolean fill);                 // PrivateTraceActivity.applyScreen
@@ -122,7 +123,11 @@ final class SideMenuApply {
         final int value=rows.settingValue(id,index);
         if(value<0)return; // (not a setting row of the current build)
         final Settings next=rows.settings.with(id,value);
-        if(!fx.save(next))return; // (not written: the rows keep the saved state)
+        final boolean imageEffect = id.equals(SettingsSchema.IMAGE_SATURATION)
+                || id.equals(SettingsSchema.IMAGE_EXPOSURE)
+                || id.equals(SettingsSchema.IMAGE_CONTRAST)
+                || id.equals(SettingsSchema.IMAGE_BLUR);
+        if (!(imageEffect ? fx.saveImageEffects(next) : fx.save(next))) return; // (not written: the rows keep the saved state)
         rows.settings=next;
         if(rows.music!=null && SideMenuRows.MUSIC.contains(id))rows.music.settings(next); // (Update 1 P6: the player takes them at once)
         if(id.startsWith("touch"))fx.touchSettingsChanged(next);
