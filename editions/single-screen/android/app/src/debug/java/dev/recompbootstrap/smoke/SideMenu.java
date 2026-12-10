@@ -464,14 +464,10 @@ final class SideMenu {
         final int i=leftHalf?id-MenuLayout.HIT_ARROW_LEFT:rightHalf?id-MenuLayout.HIT_ARROW_RIGHT:id-MenuLayout.HIT_ROW;
         final List<Row> rs=rows();
         if(i<0 || i>=rs.size())return;
-        final boolean wasHighlighted=inPane && index(page(),rs)==i;
         inPane=true;mark(page(),rs,i);
         final Row r=rs.get(i);
         if(!r.enabled)return; // (highlighted: its reason shows in the help strip; nothing changes)
-        // Two taps for a value (owner 2026-10-25, after one stray tap turned the Thor's lower screen off): a tap on a value row that
-        // is not the highlighted one only highlights it; the left or right half of the highlighted row then steps it. An action row
-        // (the trainer's) acts on one tap.
-        if((r.kind==Kind.CHOICE || r.kind==Kind.TOGGLE) && !wasHighlighted)return;
+        // One tap changes a value immediately. The left and right halves retain decrement / increment behaviour.
         activate(r,leftHalf?-1:+1);
     }
 }
