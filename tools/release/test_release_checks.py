@@ -108,6 +108,22 @@ class Secrets(unittest.TestCase):
         t = Tree({'release.jks': b'\0\1'})
         self.assertIn('FILETYPE', run('scan_secrets.py', t.root).stdout)
 
+    def test_only_the_pinned_android_turnip_driver_is_allowed_in_source(self):
+        driver = b'\xcf\xfa\xed\xfe' + os.urandom(4000)
+        digest = hashlib.sha256(driver).hexdigest()
+        allow = Tree({'filetype-allow.txt': f'{digest} editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so pinned driver\\n'})
+        path = 'editions/single-screen/android/app/src/turnip/jniLibs/arm64-v8a/libvulkan_freedreno.so'
+        good = Tree({path: driver})
+        out = run('scan_secrets.py', good.root, '--filetype-allow', allow.root / 'filetype-allow.txt')
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn('ALLOWED ' + path, out.stdout)
+        for name, data in ((path, driver[:-1] + bytes([driver[-1] ^ 1])),
+                           ('other/libvulkan_freedreno.so', driver)):
+            bad = Tree({name: data})
+            out = run('scan_secrets.py', bad.root, '--filetype-allow', allow.root / 'filetype-allow.txt')
+            self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+            self.assertIn('FILETYPE', out.stdout)
+
 
 class Owner(unittest.TestCase):
     def test_home_folder_lan_address_and_email_fail(self):
