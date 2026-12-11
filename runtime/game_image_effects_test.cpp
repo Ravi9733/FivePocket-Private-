@@ -21,6 +21,8 @@ int main() {
     assert(!parse(partial,sizeof(partial)-1,unchanged));
     const char unknown[]="saturation=100\nexposure=0\ncontrast=100\nblur=0\nextra=1\n";
     assert(!parse(unknown,sizeof(unknown)-1,unchanged));
+    assert(unchanged.saturation==SaturationDefault && unchanged.exposure==ExposureDefault &&
+           unchanged.contrast==ContrastDefault && unchanged.blur==BlurDefault);
 
     std::uint8_t pixel[]={20,80,160,77};
     const auto original=std::vector<std::uint8_t>(pixel,pixel+4);
@@ -42,10 +44,19 @@ int main() {
     applyColour(mid,1,brighter);
     assert(mid[0]>80 && mid[1]>100 && mid[2]>120 && mid[3]==44);
 
+    Settings punchy{};punchy.contrast=150;
+    std::uint8_t contrastPixel[]={80,100,120,19};
+    applyColour(contrastPixel,1,punchy);
+    assert(contrastPixel[0]<80 && contrastPixel[1]==100 && contrastPixel[2]>120 && contrastPixel[3]==19);
+
     std::uint8_t row[]={0,0,0,255, 255,255,255,128, 0,0,0,64};
     std::vector<std::uint8_t> scratch;
     applyBlur(row,3,1,1,scratch);
     assert(row[0]>0 && row[4]<255 && row[8]>0);
     assert(row[3]==255 && row[7]==128 && row[11]==64);
+
+    std::uint8_t single[]={12,34,56,78};
+    applyBlur(single,1,1,BlurMax,scratch);
+    assert(single[0]==12 && single[1]==34 && single[2]==56 && single[3]==78);
     return 0;
 }

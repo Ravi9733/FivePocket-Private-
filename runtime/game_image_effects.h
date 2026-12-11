@@ -64,7 +64,8 @@ inline bool parse(const char* data,std::size_t size,Settings& out) noexcept {
             } else if(keyN==4 && std::memcmp(data+first,"blur",4)==0) {
                 bit=8;if(value<BlurMin||value>BlurMax)return false;next.blur=value;
             } else return false;
-            if(seen&bit)return false;seen|=bit;
+            if(seen&bit)return false;
+            seen|=bit;
         }
         at=end+1;
     }
